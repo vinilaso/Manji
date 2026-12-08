@@ -26,4 +26,19 @@
     <Exec Command="&quot;$(TailwindExecutable)&quot; -i Styles/app.css -o wwwroot/css/app.css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>
 
+  <PropertyGroup>
+    <EsbuildExecutable Condition="$([MSBuild]::IsOSPlatform('Windows'))">tools\esbuild.exe</EsbuildExecutable>
+    <EsbuildExecutable Condition="'$(EsbuildExecutable)' == ''">esbuild</EsbuildExecutable>
+  </PropertyGroup>
+
+  <Target Name="MinifyScripts" AfterTargets="Publish">
+    <ItemGroup>
+      <PublishedScript Include="$(PublishDir)wwwroot\**\*.js" />
+    </ItemGroup>
+
+    <Exec Command="&quot;$(EsbuildExecutable)&quot; &quot;%(PublishedScript.FullPath)&quot; --minify --format=esm --target=es2022 --allow-overwrite --outfile=&quot;%(PublishedScript.FullPath)&quot;"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          Condition="'@(PublishedScript)' != ''" />
+  </Target>
+
 </Project>

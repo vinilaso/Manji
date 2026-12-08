@@ -10,8 +10,8 @@ const DANGLE_RISE_Y = [20, 70];
 const UNPLUG_DURATION = 900;
 const PLUG_DURATION = 1100;
 const DANGLE_TIME = [1500, 4000];
-const UNPLUG_INTERVAL = [1800, 4500];
-const MAX_UNPLUGGED = 3;
+const UNPLUG_INTERVAL_PER_CABLE = [7200, 18000];
+const MAX_UNPLUGGED_RATIO = 0.75;
 
 const CableState = Object.freeze({
     Plugged: "plugged",
@@ -24,6 +24,7 @@ const CableState = Object.freeze({
  * Animates the hanging cables of the Manji art.
  * Markup: paths with data-cable="i" (cable geometry), circles with data-plug="i" (cable tips)
  * and, to enable unplugging, circles with data-socket (connector inputs).
+ * onDisconnectedChange(disconnected, total) is called whenever the number of loose cables changes.
  */
 export function animateCables(svg, { unplug = false, onDisconnectedChange = () => {} } = {}) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -32,14 +33,16 @@ export function animateCables(svg, { unplug = false, onDisconnectedChange = () =
     const sockets = readSockets(svg);
     const cables = readCables(svg, sockets);
     const canUnplug = unplug && sockets.length >= cables.length;
+    const maxUnplugged = Math.floor(cables.length * MAX_UNPLUGGED_RATIO);
+    const unplugInterval = UNPLUG_INTERVAL_PER_CABLE.map(ms => ms / cables.length);
 
-    let nextUnplugAt = canUnplug ? performance.now() + randomBetween(UNPLUG_INTERVAL) : Infinity;
+    let nextUnplugAt = canUnplug ? performance.now() + randomBetween(unplugInterval) : Infinity;
     let disconnected = 0;
 
     function renderFrame(now) {
         if (now >= nextUnplugAt) {
             unplugRandomCable(now);
-            nextUnplugAt = now + randomBetween(UNPLUG_INTERVAL);
+            nextUnplugAt = now + randomBetween(unplugInterval);
         }
 
         const seconds = now / 1000;
@@ -56,7 +59,7 @@ export function animateCables(svg, { unplug = false, onDisconnectedChange = () =
     function unplugRandomCable(now) {
         const plugged = cables.filter(cable => cable.state === CableState.Plugged);
 
-        if (plugged.length === 0 || cables.length - plugged.length >= MAX_UNPLUGGED)
+        if (plugged.length === 0 || cables.length - plugged.length >= maxUnplugged)
             return;
 
         const cable = pickRandom(plugged);
@@ -142,7 +145,7 @@ export function animateCables(svg, { unplug = false, onDisconnectedChange = () =
             return;
 
         disconnected = count;
-        onDisconnectedChange(count);
+        onDisconnectedChange(count, cables.length);
     }
 
     requestAnimationFrame(renderFrame);
