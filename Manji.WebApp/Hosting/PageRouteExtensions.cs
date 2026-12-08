@@ -1,0 +1,50 @@
+using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Net.Http.Headers;
+
+namespace Manji.WebApp.Hosting;
+
+internal static class PageRouteExtensions
+{
+    private const string HtmlContentType = "text/html; charset=utf-8";
+    private const string PagesFolder = "pages";
+    private const string PageFileName = "index.html";
+    private const string RevalidateCacheControl = "no-cache";
+
+    internal static WebApplication UsePublicAssets(this WebApplication app)
+    {
+        FileExtensionContentTypeProvider contentTypes = new();
+        contentTypes.Mappings.Remove(".html");
+        contentTypes.Mappings.Remove(".htm");
+
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            ContentTypeProvider = contentTypes,
+            OnPrepareResponse = context =>
+                context.Context.Response.Headers[HeaderNames.CacheControl] = RevalidateCacheControl
+        });
+
+        return app;
+    }
+
+    internal static WebApplication MapPages(this WebApplication app)
+    {
+        app.MapPage("/", "under-construction");
+
+        return app;
+    }
+
+    private static void MapPage(this WebApplication app, string route, string pageName)
+    {
+        string filePath = Path.Combine(app.Environment.WebRootPath, PagesFolder, pageName, PageFileName);
+
+        if (!File.Exists(filePath))
+            throw new FileNotFoundException($"Page '{pageName}' was not found.", filePath);
+
+        app.MapGet(route, (HttpContext context) =>
+            {
+                context.Response.Headers[HeaderNames.CacheControl] = RevalidateCacheControl;
+                return TypedResults.PhysicalFile(filePath, HtmlContentType);
+            })
+           .ExcludeFromDescription();
+    }
+}

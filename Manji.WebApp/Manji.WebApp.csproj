@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>e94f1170-af5d-4dea-89be-1b1a9d3c4813</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="15.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Manji.Application\Manji.Application.csproj" />
+    <ProjectReference Include="..\Manji.Domain\Manji.Domain.csproj" />
+    <ProjectReference Include="..\Manji.Infrastructure\Manji.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TailwindExecutable Condition="$([MSBuild]::IsOSPlatform('Windows'))">tools\tailwindcss.exe</TailwindExecutable>
+    <TailwindExecutable Condition="'$(TailwindExecutable)' == ''">tailwindcss</TailwindExecutable>
+  </PropertyGroup>
+
+  <Target Name="BuildTailwind" BeforeTargets="Build" Condition="'$(DOTNET_RUNNING_IN_CONTAINER)' != 'true'">
+    <Exec Command="&quot;$(TailwindExecutable)&quot; -i Styles/app.css -o wwwroot/css/app.css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+</Project>

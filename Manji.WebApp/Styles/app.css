@@ -1,0 +1,80 @@
+@import "tailwindcss" source(none);
+
+@source "../wwwroot/**/*.{html,js}";
+
+@theme {
+    --color-mark: #2563eb;
+    --color-dark-mark: #1d4ed8;
+
+    --color-ink: #120F0D;
+    --color-soot: #17130F;
+    --color-umber: #2A231C;
+    --color-ivory: #EFE8DA;
+    --color-linen: #D6CBB6;
+    --color-dust: #A89C8A;
+    --color-ash: #8C8172;
+    --color-chrome: #C9CDD1;
+    --color-alert: #E9A99B;
+
+    --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+    --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.bg-relic {
+    background: radial-gradient(ellipse 70% 60% at 50% 55%, #2E261F 0%, #17130F 60%, #0D0B09 100%);
+}
+
+.bg-chrome {
+    background: linear-gradient(90deg, #4A4D51, #F2F3F4, #9EA2A6, #3A3D41);
+}
+
+.chrome-text {
+    background: linear-gradient(180deg, #FFFFFF 0%, #A9ADB1 38%, #F0F1F2 55%, #5E6266 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.cables-sway {
+    transform-box: view-box;
+    transform-origin: 50% 0%;
+    animation: cables-sway 9s ease-in-out infinite;
+}
+
+@keyframes cables-sway {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(0.8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cables-sway { animation: none; }
+}
+
+.sphere-body {
+    transition: fill 600ms ease;
+}
+
+.sphere-shade {
+    transition: stroke 600ms ease;
+}
+
+.sphere[data-state="off"] .sphere-body {
+    fill: #2A231C;
+}
+
+.sphere[data-state="off"] .sphere-shade {
+    stroke: #3A3129;
+}
+
+.sphere[data-state="on"] {
+    animation: sphere-flicker 700ms steps(1, end);
+}
+
+@keyframes sphere-flicker {
+    0% { opacity: 1; }
+    15% { opacity: 0.35; }
+    30% { opacity: 1; }
+    45% { opacity: 0.55; }
+    60%, 100% { opacity: 1; }
+}
