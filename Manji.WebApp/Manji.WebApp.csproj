@@ -36,9 +36,7 @@
       <PublishedScript Include="$(PublishDir)wwwroot\**\*.js" />
     </ItemGroup>
 
-    <Exec Command="&quot;$(EsbuildExecutable)&quot; &quot;%(PublishedScript.FullPath)&quot; --minify --format=esm --target=es2022 --allow-overwrite --outfile=&quot;%(PublishedScript.FullPath)&quot;"
-          WorkingDirectory="$(MSBuildProjectDirectory)"
-          Condition="'@(PublishedScript)' != ''" />
+    <Exec Command="&quot;$(EsbuildExecutable)&quot; &quot;%(PublishedScript.FullPath)&quot; --minify --format=esm --target=es2022 --allow-overwrite --outfile=&quot;%(PublishedScript.FullPath)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" Condition="'@(PublishedScript)' != ''" />
   </Target>
 
 </Project>
