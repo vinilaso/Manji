@@ -14,6 +14,7 @@ builder.Services.AddRateLimiting();
 
 var app = builder.Build();
 
+app.UseSecurityHeaders();
 app.UseErrorHandling();
 app.UsePublicAssets();
 app.UseRateLimiter();
