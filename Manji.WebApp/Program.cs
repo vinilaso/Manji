@@ -9,12 +9,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.HardenKestrel();
 
 builder.Services.AddApplication();
+builder.Services.AddErrorHandling();
 builder.Services.AddRateLimiting();
 
 var app = builder.Build();
 
+app.UseErrorHandling();
 app.UsePublicAssets();
 app.UseRateLimiter();
 app.MapPages();
+
+app.MapGet("/test-error", () => { throw new InvalidOperationException("Erro de teste"); });
 
 app.Run();
