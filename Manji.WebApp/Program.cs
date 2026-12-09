@@ -6,6 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 //builder.WebHost.UseUrls("http://localhost:5000");
 
+builder.HardenKestrel();
+
 builder.Services.AddApplication();
 builder.Services.AddRateLimiting();
 
