@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/Itens de Solução/">
+    <File Path=".dockerignore" />
     <File Path=".gitignore" />
+    <File Path="Dockerfile" />
   </Folder>
   <Project Path="Manji.Application/Manji.Application.csproj" Id="593bcd1d-38ab-4619-a5ad-9c39cd0aaabe" />
   <Project Path="Manji.Domain/Manji.Domain.csproj" Id="6ccf5c97-179b-4d41-91b2-0851128e49c8" />

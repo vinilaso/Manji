@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/.vs/
+**/tools/
+**/*.user
+**/secrets.json
+**/wwwroot/css/app.css
+.git/
+.gitignore
+.gitattributes
+.env
+.env.*
+Dockerfile
+.dockerignore
+docker-compose*.yml
