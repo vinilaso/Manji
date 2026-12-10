@@ -8,10 +8,17 @@ namespace Manji.WebApp.Hosting.RateLimit
 {
     internal static class RateLimitingExtensions
     {
-        private const string CloudflareClientIPHeader = "CF-Connecting-IP";
-
         internal static IServiceCollection AddRateLimiting(this IServiceCollection services)
         {
+            services.AddOptions<RateLimitingSettings>()
+                .BindConfiguration(RateLimitingSettings.SectionName)
+                .Validate(
+                    settings => string.IsNullOrWhiteSpace(settings.TrustedProxyNetwork) || IPNetwork.TryParse(settings.TrustedProxyNetwork, out _),
+                    "RateLimiting:TrustedProxyNetwork must be a valid CIDR (e.g. 172.30.0.0/24).")
+                .ValidateOnStart();
+
+            services.AddSingleton<ClientIpResolver>();
+
             services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -54,20 +61,8 @@ namespace Manji.WebApp.Hosting.RateLimit
             if (!string.IsNullOrEmpty(userId))
                 return $"user:{userId}";
 
-            return $"ip:{GetClientIp(context) ?? "unknown"}";
-        }
-
-        private static string? GetClientIp(HttpContext context)
-        {
-            IPAddress? remoteIp = context.Connection.RemoteIpAddress;
-
-            bool cameThroughTunnel = remoteIp is not null && IPAddress.IsLoopback(remoteIp);
-            string? cloudflareIp = context.Request.Headers[CloudflareClientIPHeader].FirstOrDefault();
-
-            if (cameThroughTunnel && !string.IsNullOrWhiteSpace(cloudflareIp))
-                return cloudflareIp;
-
-            return remoteIp?.ToString();
+            string? clientIp = context.RequestServices.GetRequiredService<ClientIpResolver>().Resolve(context);
+            return $"ip:{clientIp ?? "unknown"}";
         }
 
         private static async ValueTask WriteRejectionAsync(OnRejectedContext context, CancellationToken cancellationToken)

@@ -4,8 +4,6 @@ using Manji.WebApp.Hosting.RateLimit;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//builder.WebHost.UseUrls("http://localhost:5000");
-
 builder.HardenKestrel();
 
 builder.Services.AddApplication();
@@ -19,7 +17,5 @@ app.UseErrorHandling();
 app.UsePublicAssets();
 app.UseRateLimiter();
 app.MapPages();
-
-app.MapGet("/test-error", () => { throw new InvalidOperationException("Erro de teste"); });
 
 app.Run();

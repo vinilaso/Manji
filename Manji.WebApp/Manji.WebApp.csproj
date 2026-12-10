@@ -22,9 +22,9 @@
     <TailwindExecutable Condition="'$(TailwindExecutable)' == ''">tailwindcss</TailwindExecutable>
   </PropertyGroup>
 
-  <Target Name="BuildTailwind" BeforeTargets="Build" Condition="'$(DOTNET_RUNNING_IN_CONTAINER)' != 'true'">
-    <Exec Command="&quot;$(TailwindExecutable)&quot; -i Styles/app.css -o wwwroot/css/app.css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
-  </Target>
+	<Target Name="BuildTailwind" BeforeTargets="Build">
+		<Exec Command="&quot;$(TailwindExecutable)&quot; -i Styles/app.css -o wwwroot/css/app.css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
+	</Target>
 
   <PropertyGroup>
     <EsbuildExecutable Condition="$([MSBuild]::IsOSPlatform('Windows'))">tools\esbuild.exe</EsbuildExecutable>
