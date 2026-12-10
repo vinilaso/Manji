@@ -1,0 +1,43 @@
+name: manji
+
+services:
+  manji:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: manji:latest
+    env_file: ${MANJI_SECRETS_DIR:?Defina MANJI_SECRETS_DIR}/manji.env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      RateLimiting__TrustedProxyNetwork: 172.30.0.0/24
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      - tunnel
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    env_file: ${MANJI_SECRETS_DIR:?Defina MANJI_SECRETS_DIR}/tunnel.env
+    depends_on:
+      - manji
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      - tunnel
+
+networks:
+  tunnel:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

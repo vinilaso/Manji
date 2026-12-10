@@ -363,3 +363,7 @@ MigrationBackup/
 FodyWeavers.xsd
 
 Manji.WebApp/tools/
+
+# Docker Compose secrets
+.env
+*.env
