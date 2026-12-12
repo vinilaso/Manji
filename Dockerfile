@@ -20,6 +20,28 @@ RUN dotnet restore "Manji.WebApp/Manji.WebApp.csproj"
 COPY . .
 RUN dotnet publish "Manji.WebApp/Manji.WebApp.csproj" -c Release -o /app/publish --no-restore /p:UseAppHost=false
 
+# Migrations bundle
+FROM build AS migrations-build
+ARG DOTNET_EF_VERSION=10.0.16
+RUN dotnet tool install --global dotnet-ef --version ${DOTNET_EF_VERSION}
+ENV PATH="$PATH:/root/.dotnet/tools"
+RUN dotnet ef migrations bundle \
+        --project Manji.Infrastructure \
+        --startup-project Manji.WebApp \
+        --configuration Release \
+        --target-runtime linux-x64 \
+        --self-contained \
+        --output /out/efbundle \
+        --force
+
+# Migrator
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS migrator
+WORKDIR /app
+COPY --from=migrations-build /out/efbundle .
+ENV DOTNET_BUNDLE_EXTRACT_BASE_DIR=/tmp
+USER $APP_UID
+ENTRYPOINT ["sh", "-c", "./efbundle --connection \"$ConnectionStrings__ManjiMigrator\""]
+
 # Runtime
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app

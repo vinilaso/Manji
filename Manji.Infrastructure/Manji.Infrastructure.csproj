@@ -12,4 +12,8 @@
     <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Manji.Domain\Manji.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
