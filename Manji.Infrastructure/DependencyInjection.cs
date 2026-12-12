@@ -1,4 +1,5 @@
-﻿using Manji.Infrastructure.Database;
+﻿using Manji.Domain.Abstractions;
+using Manji.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +21,8 @@ namespace Manji.Infrastructure
             services.AddDbContext<ManjiContext>(
                 options => options.UseSqlServer(connectionString, builder => builder.MigrationsAssembly("Manji.Infrastructure"))
             );
+
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             return services;
         }
