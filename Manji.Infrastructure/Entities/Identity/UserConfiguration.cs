@@ -21,6 +21,20 @@ namespace Manji.Infrastructure.Entities.Identity
             builder.Property(user => user.FullName)
                 .HasMaxLength(255)
                 .IsRequired();
+
+            builder.Property(user => user.Role)
+                .HasConversion<string>()
+                .HasMaxLength(32)
+                .IsRequired();
+
+            builder.Property(user => user.AccessStatus)
+                .HasConversion<string>()
+                .HasMaxLength(32)
+                .IsRequired();
+
+            builder.Property(user => user.CreatedAt)
+                .ValueGeneratedNever()
+                .IsRequired();
         }
     }
 }

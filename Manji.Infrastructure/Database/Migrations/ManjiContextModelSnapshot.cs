@@ -32,10 +32,20 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnType("int")
                         .HasColumnName("ACCESS_FAILED_COUNT");
 
+                    b.Property<string>("AccessStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("ACCESS_STATUS");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("CONCURRENCY_STAMP");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("CREATED_AT");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -81,6 +91,12 @@ namespace Manji.Infrastructure.Database.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit")
                         .HasColumnName("PHONE_NUMBER_CONFIRMED");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("ROLE");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)")
