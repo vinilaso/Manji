@@ -15,5 +15,16 @@ namespace Manji.WebApp.Endpoints.Extensions
 
             return builder;
         }
+
+        internal static RouteGroupBuilder DisableCaching(this RouteGroupBuilder group)
+        {
+            group.AddEndpointFilter(async (context, next) =>
+            {
+                context.HttpContext.Response.Headers.CacheControl = "no-store";
+                return await next(context);
+            });
+
+            return group;
+        }
     }
 }
