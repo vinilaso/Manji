@@ -1,6 +1,7 @@
 using Manji.Application;
 using Manji.Infrastructure;
 using Manji.Infrastructure.Database.Migrations;
+using Manji.WebApp.Endpoints.Extensions;
 using Manji.WebApp.Hosting;
 using Manji.WebApp.Hosting.RateLimit;
 
@@ -23,6 +24,8 @@ app.UseSecurityHeaders();
 app.UseErrorHandling();
 app.UsePublicAssets();
 app.UseRateLimiter();
+app.MapEndpointGroups();
+
 app.MapPages();
 
 app.Run();
