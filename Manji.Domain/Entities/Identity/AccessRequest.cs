@@ -3,7 +3,7 @@ using Manji.Domain.Patterns.Results;
 
 namespace Manji.Domain.Entities.Identity
 {
-    public sealed class AccessRequest
+    public sealed class AccessRequest : IDomainEntity
     {
         public Guid Id { get; set; }
         public string Email { get; set; } = string.Empty;

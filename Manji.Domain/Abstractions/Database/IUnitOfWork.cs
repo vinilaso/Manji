@@ -1,4 +1,4 @@
-﻿namespace Manji.Domain.Abstractions
+﻿namespace Manji.Domain.Abstractions.Database
 {
     public interface IUnitOfWork
     {

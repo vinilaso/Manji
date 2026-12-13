@@ -1,4 +1,4 @@
-﻿using Manji.Domain.Abstractions;
+﻿using Manji.Domain.Abstractions.Database;
 
 namespace Manji.Infrastructure.Database
 {

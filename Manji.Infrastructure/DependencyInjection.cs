@@ -1,4 +1,4 @@
-﻿using Manji.Domain.Abstractions;
+﻿using Manji.Domain.Abstractions.Database;
 using Manji.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
