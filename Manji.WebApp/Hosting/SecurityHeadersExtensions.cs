@@ -3,13 +3,20 @@
 internal static class SecurityHeadersExtensions
 {
     private const string DevelopmentToolsConnectSources = "http://localhost:* ws://localhost:* wss://localhost:*";
+    private const string ApiReferencePath = "/scalar";
 
     internal static WebApplication UseSecurityHeaders(this WebApplication app)
     {
-        string contentSecurityPolicy = BuildContentSecurityPolicy(app.Environment.IsDevelopment());
+        bool isDevelopment = app.Environment.IsDevelopment();
+        string appPolicy = BuildAppPolicy(isDevelopment);
+        string apiReferencePolicy = BuildApiReferencePolicy(isDevelopment);
 
         app.Use((context, next) =>
         {
+            string contentSecurityPolicy = context.Request.Path.StartsWithSegments(ApiReferencePath)
+                ? apiReferencePolicy
+                : appPolicy;
+
             context.Response.OnStarting(() =>
             {
                 IHeaderDictionary headers = context.Response.Headers;
@@ -30,22 +37,31 @@ internal static class SecurityHeadersExtensions
         return app;
     }
 
-    private static string BuildContentSecurityPolicy(bool isDevelopment)
-    {
-        string connectSources = isDevelopment
-            ? $"'self' {DevelopmentToolsConnectSources}"
-            : "'self'";
+    private static string BuildAppPolicy(bool isDevelopment) => string.Join("; ",
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' https://fonts.googleapis.com",
+        "font-src https://fonts.gstatic.com",
+        "img-src 'self' data:",
+        $"connect-src {ConnectSources(isDevelopment)}",
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "object-src 'none'");
 
-        return string.Join("; ",
-            "default-src 'self'",
-            "script-src 'self'",
-            "style-src 'self' https://fonts.googleapis.com",
-            "font-src https://fonts.gstatic.com",
-            "img-src 'self' data:",
-            $"connect-src {connectSources}",
-            "frame-ancestors 'none'",
-            "base-uri 'self'",
-            "form-action 'self'",
-            "object-src 'none'");
-    }
+    private static string BuildApiReferencePolicy(bool isDevelopment) => string.Join("; ",
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' data: https://fonts.gstatic.com https://fonts.scalar.com",
+        "img-src 'self' data: https:",
+        $"connect-src {ConnectSources(isDevelopment)}",
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "object-src 'none'");
+
+    private static string ConnectSources(bool isDevelopment) => isDevelopment
+        ? $"'self' {DevelopmentToolsConnectSources}"
+        : "'self'";
 }
