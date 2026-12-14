@@ -15,6 +15,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddErrorHandling();
 builder.Services.AddRateLimiting();
 builder.Services.AddApiDocumentation();
+builder.Services.AddValidation();
 
 var app = builder.Build();
 

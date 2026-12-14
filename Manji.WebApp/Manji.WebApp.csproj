@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>e94f1170-af5d-4dea-89be-1b1a9d3c4813</UserSecretsId>
   </PropertyGroup>
@@ -43,6 +45,14 @@
     </ItemGroup>
 
     <Exec Command="&quot;$(EsbuildExecutable)&quot; &quot;%(PublishedScript.FullPath)&quot; --minify --format=esm --target=es2022 --allow-overwrite --outfile=&quot;%(PublishedScript.FullPath)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" Condition="'@(PublishedScript)' != ''" />
+  </Target>
+
+  <Target Name="AddOpenApiXmlDocumentation" AfterTargets="ResolveReferences">
+    <ItemGroup>
+      <ReferencedXmlDocumentation Include="..\Manji.Application\bin\$(Configuration)\$(TargetFramework)\Manji.Application.xml" />
+      <ReferencedXmlDocumentation Include="..\Manji.Domain\bin\$(Configuration)\$(TargetFramework)\Manji.Domain.xml" />
+      <AdditionalFiles Include="@(ReferencedXmlDocumentation)" Condition="Exists('%(ReferencedXmlDocumentation.FullPath)')" />
+    </ItemGroup>
   </Target>
 
 </Project>
