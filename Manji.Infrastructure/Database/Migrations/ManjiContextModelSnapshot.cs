@@ -28,8 +28,8 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ID");
 
-                    b.Property<DateTime>("DecidedAt")
-                        .HasColumnType("datetime2")
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("datetimeoffset")
                         .HasColumnName("DECIDED_AT");
 
                     b.Property<string>("Email")
@@ -44,8 +44,8 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("NAME");
 
-                    b.Property<DateTime>("RequestedAt")
-                        .HasColumnType("datetime2")
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("datetimeoffset")
                         .HasColumnName("REQUESTED_AT");
 
                     b.Property<string>("Status")
