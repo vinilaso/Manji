@@ -2,7 +2,7 @@
 
 namespace Manji.Domain.Entities.Identity
 {
-    public sealed class User : IdentityUser<Guid>
+    public sealed class User : IdentityUser<Guid>, IDomainEntity
     {
         public string FullName { get; set; } = string.Empty;
         public UserRole Role { get; set; } = UserRole.Member;

@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Manji.Application.Behaviors;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Manji.Application
@@ -17,6 +18,8 @@ namespace Manji.Application
         {
             return services.AddMediatR(configuration =>
             {
+                configuration.AddOpenBehavior(typeof(UserAuthorizationBehavior<,>));
+
                 configuration.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
                 configuration.LicenseKeyFactory = provider => provider.GetRequiredService<IConfiguration>()["MediatR:LicenseKey"];
             });

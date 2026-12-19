@@ -1,0 +1,22 @@
+﻿using Manji.Domain.Patterns.Results;
+
+namespace Manji.Domain.Errors.Identity
+{
+    public static class UserErrors
+    {
+        public static readonly Error NotFound = Error.NotFound(
+            "User.NotFound",
+            "Não foi encontrado um usuário com o ID informado."
+        );
+
+        public static readonly Error AuthenticationRequired = Error.Unauthorized(
+            "User.AuthenticationRequired",
+            "É necessário estar autenticado."
+        );
+
+        public static readonly Error AdminRequired = Error.Forbidden(
+            "User.AdminRequired",
+            "É necessário ser administrador do sistema para performar esta ação."
+        );
+    }
+}
