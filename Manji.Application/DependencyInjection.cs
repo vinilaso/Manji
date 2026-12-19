@@ -1,6 +1,7 @@
 ﻿using Manji.Application.Behaviors;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Manji.Application
 {
@@ -8,6 +9,8 @@ namespace Manji.Application
     {
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
+            services.TryAddSingleton(TimeProvider.System);
+
             services
                 .AddMediatR();
 

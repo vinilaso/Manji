@@ -2,6 +2,6 @@
 {
     public interface IDomainEntity
     {
-        Guid Id { get; set; }
+        Guid Id { get; }
     }
 }

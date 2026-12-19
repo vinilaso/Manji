@@ -10,14 +10,14 @@ namespace Manji.Application.UseCases.Identity
     /// <param name="Name">Nome informado na solicitação.</param>
     /// <param name="RequestedAt">Data e hora (UTC) em que a solicitação foi registrada.</param>
     /// <param name="Status">Situação da solicitação: pendente, aprovada ou recusada.</param>
-    /// <param name="DecidedAt">Data e hora (UTC) da aprovação ou da recusa. Enquanto a solicitação estiver pendente, não tem significado.</param>
+    /// <param name="DecidedAt">Data e hora (UTC) da aprovação ou da recusa. Vazio enquanto a solicitação estiver pendente.</param>
     public record class AccessRequestResponse(
         Guid Id,
         string Email,
         string Name,
-        DateTime RequestedAt,
+        DateTimeOffset RequestedAt,
         AccessRequestStatus Status,
-        DateTime DecidedAt
+        DateTimeOffset? DecidedAt
     )
     {
         /// <summary>
