@@ -35,6 +35,16 @@ namespace Manji.Domain.Entities.Identity
             };
         }
 
+        public void RenewToken(string tokenHash)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(tokenHash);
+
+            if (!IsPending)
+                throw new InvalidOperationException("Only a pending access request can have its token renewed.");
+
+            TokenHash = tokenHash;
+        }
+
         public Result Approve(DateTimeOffset now)
         {
             return Decide(AccessRequestStatus.Approved, now);

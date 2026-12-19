@@ -1,4 +1,4 @@
-﻿using Manji.Application.UseCases.Identity;
+﻿using Manji.Application.UseCases.Identity.GetRequestAccessStatus;
 using Manji.Application.UseCases.Identity.RequestAccess;
 using Manji.Domain.Patterns.Results;
 using Manji.WebApp.Endpoints.Abstractions;
@@ -22,15 +22,31 @@ namespace Manji.WebApp.Endpoints
                 .WithName(nameof(RequestAccess))
                 .WithSummary("Solicitar acesso ao Manji")
                 .WithDescription(
-                    "Registra um pedido de acesso com o e-mail e o nome informados. " +
-                    "O pedido fica pendente até ser aprovado ou recusado pelo administrador; " +
-                    "enquanto houver um pedido pendente para o mesmo e-mail, um novo pedido é recusado.")
-                .ProducesWithDescription<AccessRequestResponse>(StatusCodes.Status201Created,
-                    "Solicitação registrada. Ela fica com a situação Pending até a decisão do administrador.")
+                    "Registra um pedido de acesso com o e-mail e o nome informados e envia ao e-mail um link de acompanhamento. " +
+                    "A resposta é sempre a mesma, exista ou não um pedido para o e-mail, para não revelar quem já pediu acesso. " +
+                    "Se já houver um pedido pendente para o e-mail, nenhum pedido novo é criado: um novo link é enviado " +
+                    "e o link anterior deixa de funcionar.")
+                .ProducesWithDescription(StatusCodes.Status202Accepted,
+                    "Pedido recebido. O link de acompanhamento é enviado ao e-mail informado.")
                 .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
                     "Dados inválidos: e-mail ausente ou mal formatado, ou nome ausente ou longo demais.")
-                .ProducesProblemWithDescription(StatusCodes.Status409Conflict,
-                    "Já existe uma solicitação pendente para este e-mail.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
+                .MapPost("access-request/status", GetAccessRequestStatus)
+                .WithName(nameof(GetAccessRequestStatus))
+                .WithSummary("Consultar a situação de uma solicitação de acesso")
+                .WithDescription(
+                    "Retorna a situação (pendente, aprovada ou recusada) da solicitação ligada ao token enviado por e-mail. " +
+                    "O token vai no corpo da requisição, e não na URL, para não ficar gravado em logs. " +
+                    "A resposta não traz e-mail nem nome. Não é preciso estar autenticado.")
+                .ProducesWithDescription<AccessRequestStatusResponse>(StatusCodes.Status200OK,
+                    "Solicitação encontrada.")
+                .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
+                    "Token ausente ou com tamanho diferente de 43 caracteres.")
+                .ProducesProblemWithDescription(StatusCodes.Status404NotFound,
+                    "Token inválido, substituído por um mais recente ou sem solicitação de acesso ligada a ele.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
         }
@@ -38,9 +54,17 @@ namespace Manji.WebApp.Endpoints
         private static async Task<IResult> RequestAccess([FromBody] RequestAccessRequest request, IMediator mediator, CancellationToken cancellationToken)
         {
             RequestAccessCommand command = request.ToCommand();
-            Result<AccessRequestResponse> result = await mediator.Send(command, cancellationToken);
+            Result result = await mediator.Send(command, cancellationToken);
 
-            return result.ToHttpResult(onSuccess: response => TypedResults.Created((string?)null, response));
+            return result.ToHttpResult(onSuccess: () => TypedResults.Accepted((string?)null));
+        }
+
+        private static async Task<IResult> GetAccessRequestStatus([FromBody] AccessRequestStatusRequest request, IMediator mediator, CancellationToken cancellationToken)
+        {
+            GetRequestAccessStatusQuery query = request.ToQuery();
+            Result<AccessRequestStatusResponse> result = await mediator.Send(query, cancellationToken);
+
+            return result.ToHttpResult(onSuccess: TypedResults.Ok);
         }
     }
 }

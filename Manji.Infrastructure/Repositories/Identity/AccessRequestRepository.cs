@@ -7,16 +7,21 @@ namespace Manji.Infrastructure.Repositories.Identity
 {
     internal sealed class AccessRequestRepository(ManjiContext context) : AbstractRepository<AccessRequest>(context), IAccessRequestRepository
     {
-        public Task<bool> ExistsPendingByEmailAsync(string email, CancellationToken cancellationToken = default)
+        public Task<AccessRequest?> FindPendingByEmailAsync(string email, CancellationToken cancellationToken = default)
         {
             string normalizedEmail = EmailAddress.Normalize(email);
-            return Set.AnyAsync(entity => entity.Email == normalizedEmail && entity.Status == AccessRequestStatus.Pending, cancellationToken);
+            return Set.FirstOrDefaultAsync(entity => entity.Email == normalizedEmail && entity.Status == AccessRequestStatus.Pending, cancellationToken);
         }
 
         public Task<AccessRequest?> FindByEmailAsync(string email, CancellationToken cancellationToken = default)
         {
             string normalizedEmail = EmailAddress.Normalize(email);
             return Set.FirstOrDefaultAsync(entity => entity.Email == normalizedEmail, cancellationToken);
+        }
+
+        public Task<AccessRequest?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
+        {
+            return Set.FirstOrDefaultAsync(entity => entity.TokenHash == tokenHash, cancellationToken);
         }
     }
 }

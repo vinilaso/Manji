@@ -5,14 +5,9 @@ namespace Manji.Domain.Errors.Identity
 {
     public static class AccessRequestErrors
     {
-        public static readonly Error AlreadyPending = Error.Conflict(
-            "AccessRequest.AlreadyPending",
-            "Já existe uma solicitação de acesso aberta para este e-mail."
-        );
-
         public static readonly Error NotFound = Error.NotFound(
             "AccessRequest.NotFound",
-            "Não foi encontrada a solicitação de acesso informada."
+            "Não foi encontrada a solicitação de acesso com o token informado."
         );
 
         public static readonly Error NotApproved = Error.Validation(
