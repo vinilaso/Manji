@@ -1,4 +1,5 @@
-﻿using Manji.Domain.Abstractions.Database;
+﻿using Manji.Application.UseCases.Identity.RequestAccess.AccessRequestCreated;
+using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Identity.Repositories;
 using Manji.Domain.Entities.Identity;
 using Manji.Domain.Patterns.Results;
@@ -8,6 +9,7 @@ namespace Manji.Application.UseCases.Identity.RequestAccess
 {
     internal sealed class RequestAccessHandler(
         IAccessRequestRepository accessRequestRepository,
+        IPublisher publisher,
         IUnitOfWork uow) : IRequestHandler<RequestAccessCommand, Result<AccessRequestResponse>>
     {
         public async Task<Result<AccessRequestResponse>> Handle(RequestAccessCommand request, CancellationToken cancellationToken)
@@ -19,6 +21,8 @@ namespace Manji.Application.UseCases.Identity.RequestAccess
 
             await accessRequestRepository.AddAsync(accessRequest, cancellationToken);
             await uow.CommitChangesAsync(cancellationToken);
+
+            await publisher.Publish(new AccessRequestCreatedEvent(accessRequest.Id, accessRequest.Email, accessRequest.Name), cancellationToken);
 
             return AccessRequestResponse.From(accessRequest);
         }

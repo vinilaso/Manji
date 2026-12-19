@@ -1,9 +1,9 @@
 using Manji.Application;
 using Manji.Infrastructure;
 using Manji.Infrastructure.Database.Migrations;
+using Manji.WebApp;
 using Manji.WebApp.Endpoints.Extensions;
 using Manji.WebApp.Hosting;
-using Manji.WebApp.Hosting.RateLimit;
 using Manji.WebApp.OpenApi.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,10 +12,7 @@ builder.HardenKestrel();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddErrorHandling();
-builder.Services.AddRateLimiting();
-builder.Services.AddApiDocumentation();
-builder.Services.AddValidation();
+builder.Services.AddWebServices();
 
 var app = builder.Build();
 
