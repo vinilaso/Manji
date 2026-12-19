@@ -11,7 +11,7 @@ namespace Manji.Application.UseCases.Identity
     /// <param name="RequestedAt">Data e hora (UTC) em que a solicitação foi registrada.</param>
     /// <param name="Status">Situação da solicitação: pendente, aprovada ou recusada.</param>
     /// <param name="DecidedAt">Data e hora (UTC) da aprovação ou da recusa. Enquanto a solicitação estiver pendente, não tem significado.</param>
-    public record class RequestAccessResponse(
+    public record class AccessRequestResponse(
         Guid Id,
         string Email,
         string Name,
@@ -23,11 +23,11 @@ namespace Manji.Application.UseCases.Identity
         /// <summary>
         /// Cria a resposta a partir de uma solicitação de acesso.
         /// </summary>
-        public static RequestAccessResponse From(AccessRequest request)
+        public static AccessRequestResponse From(AccessRequest request)
         {
             ArgumentNullException.ThrowIfNull(request);
 
-            return new RequestAccessResponse(
+            return new AccessRequestResponse(
                 Id: request.Id,
                 Email: request.Email,
                 Name: request.Name,

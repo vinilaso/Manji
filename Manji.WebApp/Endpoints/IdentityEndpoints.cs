@@ -25,7 +25,7 @@ namespace Manji.WebApp.Endpoints
                     "Registra um pedido de acesso com o e-mail e o nome informados. " +
                     "O pedido fica pendente até ser aprovado ou recusado pelo administrador; " +
                     "enquanto houver um pedido pendente para o mesmo e-mail, um novo pedido é recusado.")
-                .ProducesWithDescription<RequestAccessResponse>(StatusCodes.Status201Created,
+                .ProducesWithDescription<AccessRequestResponse>(StatusCodes.Status201Created,
                     "Solicitação registrada. Ela fica com a situação Pending até a decisão do administrador.")
                 .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
                     "Dados inválidos: e-mail ausente ou mal formatado, ou nome ausente ou longo demais.")
@@ -38,7 +38,7 @@ namespace Manji.WebApp.Endpoints
         private static async Task<IResult> RequestAccess([FromBody] RequestAccessRequest request, IMediator mediator, CancellationToken cancellationToken)
         {
             RequestAccessCommand command = request.ToCommand();
-            Result<RequestAccessResponse> result = await mediator.Send(command, cancellationToken);
+            Result<AccessRequestResponse> result = await mediator.Send(command, cancellationToken);
 
             return result.ToHttpResult(onSuccess: response => TypedResults.Created((string?)null, response));
         }

@@ -8,9 +8,9 @@ namespace Manji.Application.UseCases.Identity.RequestAccess
 {
     internal sealed class RequestAccessHandler(
         IAccessRequestRepository accessRequestRepository,
-        IUnitOfWork uow) : IRequestHandler<RequestAccessCommand, Result<RequestAccessResponse>>
+        IUnitOfWork uow) : IRequestHandler<RequestAccessCommand, Result<AccessRequestResponse>>
     {
-        public async Task<Result<RequestAccessResponse>> Handle(RequestAccessCommand request, CancellationToken cancellationToken)
+        public async Task<Result<AccessRequestResponse>> Handle(RequestAccessCommand request, CancellationToken cancellationToken)
         {
             if (await accessRequestRepository.ExistsPendingByEmailAsync(request.Email, cancellationToken))
                 return Error.Conflict("AccessRequest.EmailAlreadyRequested", "Já existe uma solicitação de acesso aberta para este e-mail.");
@@ -20,7 +20,7 @@ namespace Manji.Application.UseCases.Identity.RequestAccess
             await accessRequestRepository.AddAsync(accessRequest, cancellationToken);
             await uow.CommitChangesAsync(cancellationToken);
 
-            return RequestAccessResponse.From(accessRequest);
+            return AccessRequestResponse.From(accessRequest);
         }
     }
 }
