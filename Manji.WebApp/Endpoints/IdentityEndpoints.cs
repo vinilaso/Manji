@@ -1,4 +1,5 @@
-﻿using Manji.Application.UseCases.Identity.GetRequestAccessStatus;
+﻿using Manji.Application.UseCases.Identity.CompleteAccessRequest;
+using Manji.Application.UseCases.Identity.GetRequestAccessStatus;
 using Manji.Application.UseCases.Identity.RequestAccess;
 using Manji.Domain.Patterns.Results;
 using Manji.WebApp.Endpoints.Abstractions;
@@ -49,6 +50,27 @@ namespace Manji.WebApp.Endpoints
                     "Token inválido, substituído por um mais recente ou sem solicitação de acesso ligada a ele.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
+                .MapPost("access-request/complete", CompleteAccessRequest)
+                .WithName(nameof(CompleteAccessRequest))
+                .WithSummary("Concluir uma solicitação de acesso aprovada")
+                .WithDescription(
+                    "Cria o usuário a partir da solicitação aprovada ligada ao token enviado por e-mail, com a senha informada. " +
+                    "O e-mail e o nome do usuário vêm da solicitação. " +
+                    "A senha precisa ter ao menos 6 caracteres, com letra maiúscula, letra minúscula, número e símbolo. " +
+                    "Não é preciso estar autenticado.")
+                .ProducesWithDescription<Guid>(StatusCodes.Status201Created,
+                    "Usuário criado. O corpo traz o identificador do novo usuário.")
+                .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
+                    "Dados inválidos (token ou senha ausentes ou com tamanho inválido), senha fora das regras " +
+                    "ou solicitação ainda não aprovada.")
+                .ProducesProblemWithDescription(StatusCodes.Status404NotFound,
+                    "Token inválido, substituído por um mais recente ou sem solicitação de acesso ligada a ele.")
+                .ProducesProblemWithDescription(StatusCodes.Status409Conflict,
+                    "Já existe um usuário com o e-mail da solicitação.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
         }
 
         private static async Task<IResult> RequestAccess([FromBody] RequestAccessRequest request, IMediator mediator, CancellationToken cancellationToken)
@@ -65,6 +87,14 @@ namespace Manji.WebApp.Endpoints
             Result<AccessRequestStatusResponse> result = await mediator.Send(query, cancellationToken);
 
             return result.ToHttpResult(onSuccess: TypedResults.Ok);
+        }
+
+        private static async Task<IResult> CompleteAccessRequest([FromBody] CompleteAccessRequestRequest request, IMediator mediator, CancellationToken cancellationToken)
+        {
+            CompleteAccessRequestCommand command = request.ToCommand();
+            Result<Guid> result = await mediator.Send(command, cancellationToken);
+
+            return result.ToHttpResult(onSuccess: userId => TypedResults.Created((string?)null, userId));
         }
     }
 }

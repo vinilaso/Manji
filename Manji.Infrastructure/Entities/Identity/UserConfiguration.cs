@@ -27,11 +27,6 @@ namespace Manji.Infrastructure.Entities.Identity
                 .HasMaxLength(32)
                 .IsRequired();
 
-            builder.Property(user => user.AccessStatus)
-                .HasConversion<string>()
-                .HasMaxLength(32)
-                .IsRequired();
-
             builder.Property(user => user.CreatedAt)
                 .ValueGeneratedNever()
                 .IsRequired();

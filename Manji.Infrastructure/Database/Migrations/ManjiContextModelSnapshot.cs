@@ -80,12 +80,6 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnType("int")
                         .HasColumnName("ACCESS_FAILED_COUNT");
 
-                    b.Property<string>("AccessStatus")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("nvarchar(32)")
-                        .HasColumnName("ACCESS_STATUS");
-
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)")

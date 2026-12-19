@@ -1,10 +1,13 @@
 ﻿using Manji.Application.Abstractions.Email;
 using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Identity.Repositories;
+using Manji.Domain.Abstractions.Identity.Services;
 using Manji.Domain.Abstractions.Security;
+using Manji.Domain.Entities.Identity;
 using Manji.Infrastructure.Database;
 using Manji.Infrastructure.Email;
 using Manji.Infrastructure.Repositories.Identity;
+using Manji.Infrastructure.Services.Identity;
 using Manji.Infrastructure.Services.Security;
 using Manji.Infrastructure.Settings;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +24,7 @@ namespace Manji.Infrastructure
         {
             return services
                 .AddSQLServer(configuration)
+                .AddIdentity()
                 .AddRepositories()
                 .AddEmail()
                 .AddLocalServices();
@@ -35,6 +39,28 @@ namespace Manji.Infrastructure
             );
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            return services;
+        }
+
+        private static IServiceCollection AddIdentity(this IServiceCollection services)
+        {
+            services
+                .AddIdentityCore<User>(options =>
+                {
+                    options.User.RequireUniqueEmail = true;
+
+                    options.Password.RequiredLength = 6;
+                    options.Password.RequireDigit = true;
+                    options.Password.RequireLowercase = true;
+                    options.Password.RequireUppercase = true;
+                    options.Password.RequireNonAlphanumeric = true;
+
+                    options.Lockout.AllowedForNewUsers = true;
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                })
+                .AddEntityFrameworkStores<ManjiContext>();
 
             return services;
         }
@@ -71,6 +97,7 @@ namespace Manji.Infrastructure
         private static IServiceCollection AddLocalServices(this IServiceCollection services)
         {
             services.AddSingleton<ISecureTokenGenerator, SHA256SecureTokenGenerator>();
+            services.AddScoped<IIdentityService, IdentityService>();
             return services;
         }
     }
