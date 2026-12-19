@@ -54,7 +54,18 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnType("nvarchar(32)")
                         .HasColumnName("STATUS");
 
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .HasColumnName("TOKEN_HASH")
+                        .IsFixedLength();
+
                     b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
 
                     b.ToTable("IDENTITY_ACCESS_REQUESTS", (string)null);
                 });

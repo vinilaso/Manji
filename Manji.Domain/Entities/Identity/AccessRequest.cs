@@ -11,19 +11,28 @@ namespace Manji.Domain.Entities.Identity
         public DateTimeOffset RequestedAt { get; private set; }
         public AccessRequestStatus Status { get; private set; }
         public DateTimeOffset? DecidedAt { get; private set; }
+        public string TokenHash { get; private set; } = string.Empty;
 
         public bool IsPending => Status is AccessRequestStatus.Pending;
 
-        public AccessRequest(string email, string name, DateTimeOffset now)
+        private AccessRequest()
+        {
+        }
+
+        public static AccessRequest Create(string email, string name, string tokenHash, DateTimeOffset now)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(email);
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-            Id = Guid.NewGuid();
-            Email = EmailAddress.Normalize(email);
-            Name = name.Trim();
-            RequestedAt = now;
-            Status = AccessRequestStatus.Pending;
+            return new AccessRequest
+            {
+                Id = Guid.NewGuid(),
+                Email = EmailAddress.Normalize(email),
+                Name = name.Trim(),
+                RequestedAt = now,
+                Status = AccessRequestStatus.Pending,
+                TokenHash = tokenHash,
+            };
         }
 
         public Result Approve(DateTimeOffset now)
@@ -45,10 +54,6 @@ namespace Manji.Domain.Entities.Identity
             DecidedAt = now;
 
             return Result.Success();
-        }
-
-        private AccessRequest()
-        {
         }
     }
 }

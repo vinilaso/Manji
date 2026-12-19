@@ -1,5 +1,6 @@
 ﻿using Manji.Domain.Entities.Identity;
 using Manji.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Manji.Infrastructure.Entities.Identity
@@ -34,7 +35,16 @@ namespace Manji.Infrastructure.Entities.Identity
                 .HasMaxLength(32)
                 .IsRequired();
 
+            builder.Property(request => request.TokenHash)
+                .HasMaxLength(64)
+                .IsFixedLength()
+                .IsUnicode(false)
+                .IsRequired();
+
             builder.Property(request => request.DecidedAt);
+
+            builder.HasIndex(request => request.TokenHash)
+                .IsUnique();
         }
     }
 }

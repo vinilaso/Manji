@@ -1,9 +1,11 @@
 ﻿using Manji.Application.Abstractions.Email;
 using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Identity.Repositories;
+using Manji.Domain.Abstractions.Security;
 using Manji.Infrastructure.Database;
 using Manji.Infrastructure.Email;
 using Manji.Infrastructure.Repositories.Identity;
+using Manji.Infrastructure.Services.Security;
 using Manji.Infrastructure.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -20,7 +22,8 @@ namespace Manji.Infrastructure
             return services
                 .AddSQLServer(configuration)
                 .AddRepositories()
-                .AddEmail(configuration);
+                .AddEmail()
+                .AddLocalServices();
         }
 
         private static IServiceCollection AddSQLServer(this IServiceCollection services, IConfiguration configuration)
@@ -39,11 +42,12 @@ namespace Manji.Infrastructure
         private static IServiceCollection AddRepositories(this IServiceCollection services)
         {
             services.AddScoped<IAccessRequestRepository, AccessRequestRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
 
             return services;
         }
 
-        private static IServiceCollection AddEmail(this IServiceCollection services, IConfiguration configuration)
+        private static IServiceCollection AddEmail(this IServiceCollection services)
         {
             services.AddOptions<EmailSettings>()
                 .BindConfiguration(EmailSettings.SectionName)
@@ -61,6 +65,12 @@ namespace Manji.Infrastructure
                 client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("manji-webapp", "1.0"));
             });
 
+            return services;
+        }
+
+        private static IServiceCollection AddLocalServices(this IServiceCollection services)
+        {
+            services.AddSingleton<ISecureTokenGenerator, SHA256SecureTokenGenerator>();
             return services;
         }
     }
