@@ -28,7 +28,9 @@ internal static class PageRouteExtensions
 
     internal static WebApplication MapPages(this WebApplication app)
     {
-        app.MapPage("/", "under-construction");
+        app.MapPage(PageRoutes.Home, "under-construction");
+        app.MapPage(PageRoutes.RequestAccess, "request-access");
+        app.MapPage(PageRoutes.Access, "access");
 
         return app;
     }

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#120F0D" />
+    <meta name="robots" content="noindex" />
+    <title>Manji — Solicitar acesso</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="m-0 min-h-screen bg-ink font-sans text-ivory antialiased">
+    <div class="flex min-h-screen flex-col lg:flex-row">
+
+        <div class="bg-relic relative overflow-hidden lg:min-h-screen lg:flex-[1.27] 2xl:flex-1 min-h-[220px]" aria-hidden="true" data-art-panel></div>
+
+        <main class="flex min-w-0 flex-1 flex-col justify-between gap-12 border-umber px-7 py-10 sm:px-[clamp(28px,6vw,104px)] lg:border-l">
+            <div class="flex items-center justify-between gap-6">
+                <p class="font-mono text-xs tracking-[0.2em] text-dust">SOLICITAR ACESSO</p>
+                <a href="/" class="font-mono text-xs tracking-[0.18em] text-dust underline-offset-4 hover:text-ivory hover:underline focus-visible:underline">MANJI</a>
+            </div>
+
+            <div class="flex max-w-[440px] flex-col gap-7">
+                <h1 class="font-display text-[clamp(56px,7vw,88px)] font-medium italic leading-[0.9] tracking-[-0.02em] text-ivory">Solicitar acesso</h1>
+                <div class="bg-chrome h-[3px] w-[72px] rounded-sm"></div>
+
+                <section data-view="form" class="flex flex-col gap-7">
+                    <p class="text-sm leading-relaxed text-dust">O Manji é de uso privado. Informe seu e-mail e seu nome: vamos enviar um link para você acompanhar o pedido e, se ele for aprovado, criar sua senha.</p>
+
+                    <form novalidate class="flex flex-col gap-5" data-request-access-form>
+                    <div class="flex flex-col gap-2">
+                        <label for="email" class="font-mono text-xs tracking-[0.18em] text-dust">E-MAIL</label>
+                        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="256" class="w-full rounded-sm border border-umber bg-soot px-4 py-3 text-base text-ivory outline-none transition-colors placeholder:text-ash focus:border-linen disabled:opacity-60 aria-[invalid=true]:border-alert" />
+                        <p id="email-error" data-error-for="email" class="text-sm text-alert" hidden></p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="name" class="font-mono text-xs tracking-[0.18em] text-dust">NOME</label>
+                        <input id="name" name="name" type="text" autocomplete="name" required maxlength="255" class="w-full rounded-sm border border-umber bg-soot px-4 py-3 text-base text-ivory outline-none transition-colors placeholder:text-ash focus:border-linen disabled:opacity-60 aria-[invalid=true]:border-alert" />
+                        <p id="name-error" data-error-for="name" class="text-sm text-alert" hidden></p>
+                    </div>
+                        <p role="alert" data-form-error class="text-sm text-alert" hidden></p>
+                        <button type="submit" class="inline-flex w-fit items-center justify-center rounded-sm bg-ivory px-6 py-3 font-mono text-xs tracking-[0.18em] text-ink transition-colors hover:bg-linen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-linen disabled:cursor-wait disabled:opacity-60" data-busy-label="ENVIANDO…">ENVIAR PEDIDO</button>
+                    </form>
+                </section>
+
+                <section data-view="sent" class="flex flex-col gap-4" tabindex="-1" hidden>
+                    <p class="font-display text-[26px] leading-[1.3] text-linen">Pedido recebido.</p>
+                    <p class="text-sm leading-relaxed text-dust">Se o e-mail estiver correto, você vai receber em instantes um link para acompanhar o pedido. Confira também a caixa de spam.</p>
+                    <p class="text-sm leading-relaxed text-dust">Se já tiver feito um pedido antes, o link novo substitui o anterior.</p>
+                </section>
+            </div>
+
+            <footer class="font-mono text-xs tracking-[0.12em] text-ash">
+                <span>USO PRIVADO · ACESSO POR CONVITE</span>
+            </footer>
+        </main>
+    </div>
+    <script type="module" src="/pages/request-access/request-access.js"></script>
+</body>
+</html>
