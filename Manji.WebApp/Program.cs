@@ -23,7 +23,9 @@ app.Services.ForceMigration();
 app.UseSecurityHeaders();
 app.UseErrorHandling();
 app.UsePublicAssets();
+app.UseAuthentication();
 app.UseRateLimiter();
+app.UseAuthorization();
 app.MapEndpointGroups();
 app.MapApiReference();
 

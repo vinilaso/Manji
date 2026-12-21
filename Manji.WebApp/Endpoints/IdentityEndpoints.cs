@@ -1,9 +1,12 @@
-﻿using Manji.Application.UseCases.Identity.CompleteAccessRequest;
+﻿using Manji.Application.Abstractions.Identity;
+using Manji.Application.UseCases.Identity.AuthenticateUser;
+using Manji.Application.UseCases.Identity.CompleteAccessRequest;
 using Manji.Application.UseCases.Identity.GetRequestAccessStatus;
 using Manji.Application.UseCases.Identity.RequestAccess;
 using Manji.Domain.Patterns.Results;
 using Manji.WebApp.Endpoints.Abstractions;
 using Manji.WebApp.Extensions;
+using Manji.WebApp.Hosting.RateLimit;
 using Manji.WebApp.Models.Identity;
 using Manji.WebApp.OpenApi;
 using Manji.WebApp.OpenApi.Extensions;
@@ -21,6 +24,7 @@ namespace Manji.WebApp.Endpoints
             group
                 .MapPost("access-request", RequestAccess)
                 .WithName(nameof(RequestAccess))
+                .RequireRateLimiting(RateLimitPolicies.Expensive)
                 .WithSummary("Solicitar acesso ao Manji")
                 .WithDescription(
                     "Registra um pedido de acesso com o e-mail e o nome informados e envia ao e-mail um link de acompanhamento. " +
@@ -71,6 +75,25 @@ namespace Manji.WebApp.Endpoints
                     "Já existe um usuário com o e-mail da solicitação.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
+                .MapPost("tokens/login", AuthenticateUser)
+                .WithName(nameof(AuthenticateUser))
+                .RequireRateLimiting(RateLimitPolicies.Expensive)
+                .WithSummary("Entrar no Manji")
+                .WithDescription(
+                    "Confere o e-mail e a senha e, se estiverem corretos, devolve um token JWT de acesso. " +
+                    "Envie o token nas próximas requisições no cabeçalho Authorization, no formato \"Bearer <token>\". " +
+                    "Por segurança, e-mail inexistente, senha errada e conta bloqueada recebem a mesma resposta. " +
+                    "Depois de 5 senhas erradas seguidas, a conta fica bloqueada por 15 minutos.")
+                .ProducesWithDescription<AuthToken>(StatusCodes.Status200OK,
+                    "Login feito. O corpo traz o token e quando ele expira.")
+                .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
+                    "Dados inválidos: e-mail ausente ou mal formatado, ou senha ausente.")
+                .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
+                    "E-mail ou senha inválidos, ou conta bloqueada temporariamente por excesso de tentativas.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
         }
 
         private static async Task<IResult> RequestAccess([FromBody] RequestAccessRequest request, IMediator mediator, CancellationToken cancellationToken)
@@ -95,6 +118,14 @@ namespace Manji.WebApp.Endpoints
             Result<Guid> result = await mediator.Send(command, cancellationToken);
 
             return result.ToHttpResult(onSuccess: userId => TypedResults.Created((string?)null, userId));
+        }
+
+        private static async Task<IResult> AuthenticateUser([FromBody] AuthenticateUserRequest request, IMediator mediator, CancellationToken cancellationToken)
+        {
+            AuthenticateUserCommand command = request.ToCommand();
+            Result<AuthToken> result = await mediator.Send(command, cancellationToken);
+
+            return result.ToHttpResult(onSuccess: TypedResults.Ok);
         }
     }
 }

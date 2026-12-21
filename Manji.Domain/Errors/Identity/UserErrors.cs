@@ -18,5 +18,10 @@ namespace Manji.Domain.Errors.Identity
             "User.AdminRequired",
             "É necessário ser administrador do sistema para performar esta ação."
         );
+
+        public static readonly Error InvalidCredentials = Error.Unauthorized(
+            "User.InvalidCredentials",
+            "O e-mail ou a senha informados são inválidos."
+        );
     }
 }

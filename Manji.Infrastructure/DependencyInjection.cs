@@ -1,4 +1,5 @@
 ﻿using Manji.Application.Abstractions.Email;
+using Manji.Application.Abstractions.Identity;
 using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Identity.Repositories;
 using Manji.Domain.Abstractions.Identity.Services;
@@ -10,10 +11,13 @@ using Manji.Infrastructure.Repositories.Identity;
 using Manji.Infrastructure.Services.Identity;
 using Manji.Infrastructure.Services.Security;
 using Manji.Infrastructure.Settings;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using System.Net.Http.Headers;
 
 namespace Manji.Infrastructure
@@ -60,7 +64,42 @@ namespace Manji.Infrastructure
                     options.Lockout.MaxFailedAccessAttempts = 5;
                     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                 })
-                .AddEntityFrameworkStores<ManjiContext>();
+                .AddEntityFrameworkStores<ManjiContext>()
+                .AddSignInManager();
+
+            services
+                .AddOptions<JWTSettings>()
+                .BindConfiguration(JWTSettings.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
+            services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer();
+
+            services
+                .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+                .Configure<IOptions<JWTSettings>>((options, jwtSettings) =>
+                {
+                    JWTSettings jwt = jwtSettings.Value;
+
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidIssuer = jwt.Issuer,
+                        ValidateAudience = true,
+                        ValidAudience = jwt.Audience,
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(jwt.GetKeyBytes()),
+                        ValidateLifetime = true,
+                        ClockSkew = TimeSpan.FromSeconds(30)
+                    };
+                });
+
+            services.AddAuthorization();
+
+            services.AddScoped<IAuthTokenService, AuthTokenService>();
+            services.AddScoped<IIdentityService, IdentityService>();
 
             return services;
         }
@@ -97,7 +136,6 @@ namespace Manji.Infrastructure
         private static IServiceCollection AddLocalServices(this IServiceCollection services)
         {
             services.AddSingleton<ISecureTokenGenerator, SHA256SecureTokenGenerator>();
-            services.AddScoped<IIdentityService, IdentityService>();
             return services;
         }
     }
