@@ -31,6 +31,7 @@ internal static class PageRouteExtensions
         app.MapPage(PageRoutes.Home, "under-construction");
         app.MapPage(PageRoutes.RequestAccess, "request-access");
         app.MapPage(PageRoutes.Access, "access");
+        app.MapPage(PageRoutes.Login, "login");
 
         return app;
     }

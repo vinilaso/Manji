@@ -5,4 +5,5 @@ internal static class PageRoutes
     internal const string Home = "/";
     internal const string RequestAccess = "/request-access";
     internal const string Access = "/access";
+    internal const string Login = "/login";
 }
