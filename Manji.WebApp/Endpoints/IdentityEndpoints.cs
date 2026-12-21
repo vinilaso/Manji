@@ -1,6 +1,8 @@
 ﻿using Manji.Application.Abstractions.Identity;
+using Manji.Application.UseCases.Identity;
 using Manji.Application.UseCases.Identity.AuthenticateUser;
 using Manji.Application.UseCases.Identity.CompleteAccessRequest;
+using Manji.Application.UseCases.Identity.GetAuthenticatedUser;
 using Manji.Application.UseCases.Identity.GetRequestAccessStatus;
 using Manji.Application.UseCases.Identity.RequestAccess;
 using Manji.Domain.Patterns.Results;
@@ -12,6 +14,7 @@ using Manji.WebApp.Models.Identity;
 using Manji.WebApp.OpenApi;
 using Manji.WebApp.OpenApi.Extensions;
 using MediatR;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Manji.WebApp.Endpoints
@@ -113,6 +116,24 @@ namespace Manji.WebApp.Endpoints
                     "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
+                .MapGet("me", GetAuthenticatedUser)
+                .WithName(nameof(GetAuthenticatedUser))
+                .RequireAuthorization()
+                .WithSummary("Consultar o usuário autenticado")
+                .WithDescription(
+                    "Retorna os dados do usuário dono da sessão atual: nome, e-mail, papel e data de criação da conta. " +
+                    "Os dados vêm do banco, e não do token, então refletem mudanças feitas depois do login. " +
+                    "Serve também para o front saber se existe uma sessão aberta. É preciso estar autenticado.")
+                .ProducesWithDescription<UserResponse>(StatusCodes.Status200OK,
+                    "Sessão válida. O corpo traz os dados do usuário.")
+                .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
+                    "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
+                .ProducesProblemWithDescription(StatusCodes.Status404NotFound,
+                    "O token é válido, mas o usuário dele não existe mais.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
         }
 
         private static async Task<IResult> RequestAccess([FromBody] RequestAccessRequest request, IMediator mediator, CancellationToken cancellationToken)
@@ -151,10 +172,16 @@ namespace Manji.WebApp.Endpoints
             });
         }
 
-        private static IResult SignOutUser(HttpContext context)
+        private static NoContent SignOutUser(HttpContext context)
         {
             AuthCookie.Delete(context.Response);
             return TypedResults.NoContent();
+        }
+
+        private static async Task<IResult> GetAuthenticatedUser(IMediator mediator, CancellationToken cancellationToken)
+        {
+            Result<UserResponse> result = await mediator.Send(new GetAuthenticatedUserCommand(), cancellationToken);
+            return result.ToHttpResult(TypedResults.Ok);
         }
     }
 }

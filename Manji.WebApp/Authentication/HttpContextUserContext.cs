@@ -1,4 +1,5 @@
 ﻿using Manji.Application.Abstractions.Identity;
+using Manji.Domain.Entities.Identity;
 using System.Security.Claims;
 
 namespace Manji.WebApp.Authentication
@@ -21,6 +22,17 @@ namespace Manji.WebApp.Authentication
         public string Email => GetClaim(ClaimTypes.Email).Value;
 
         public string Name => GetClaim(ClaimTypes.Name).Value;
+
+        public UserRole Role
+        {
+            get
+            {
+                Claim claim = GetClaim(ClaimTypes.Role);
+
+                return Enum.TryParse(claim.Value, out UserRole role)
+                    ? role : throw new UnauthorizedAccessException("O token de autenticação não contém um papel de usuário válido.");
+            }
+        }
 
         private Claim GetClaim(string claimType)
         {

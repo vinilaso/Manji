@@ -18,7 +18,8 @@ namespace Manji.Infrastructure.Services.Identity
             [
                 new(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new(ClaimTypes.Email, user.Email!),
-                new(ClaimTypes.Name, user.FullName!)
+                new(ClaimTypes.Name, user.FullName!),
+                new(ClaimTypes.Role, user.Role.ToString())
             ];
 
             TimeSpan tokenLifetime = TimeSpan.FromMinutes(options.LifetimeInMinutes);

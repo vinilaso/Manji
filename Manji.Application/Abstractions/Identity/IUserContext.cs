@@ -1,4 +1,6 @@
-﻿namespace Manji.Application.Abstractions.Identity
+﻿using Manji.Domain.Entities.Identity;
+
+namespace Manji.Application.Abstractions.Identity
 {
     public interface IUserContext
     {
@@ -6,5 +8,6 @@
         Guid Id { get; }
         string Email { get; }
         string Name { get; }
+        UserRole Role { get; }
     }
 }
