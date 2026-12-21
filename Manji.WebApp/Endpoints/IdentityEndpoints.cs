@@ -4,6 +4,7 @@ using Manji.Application.UseCases.Identity.CompleteAccessRequest;
 using Manji.Application.UseCases.Identity.GetRequestAccessStatus;
 using Manji.Application.UseCases.Identity.RequestAccess;
 using Manji.Domain.Patterns.Results;
+using Manji.WebApp.Authentication;
 using Manji.WebApp.Endpoints.Abstractions;
 using Manji.WebApp.Extensions;
 using Manji.WebApp.Hosting.RateLimit;
@@ -77,21 +78,39 @@ namespace Manji.WebApp.Endpoints
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
 
             group
-                .MapPost("tokens/login", AuthenticateUser)
+                .MapPost("login", AuthenticateUser)
                 .WithName(nameof(AuthenticateUser))
                 .RequireRateLimiting(RateLimitPolicies.Expensive)
                 .WithSummary("Entrar no Manji")
                 .WithDescription(
-                    "Confere o e-mail e a senha e, se estiverem corretos, devolve um token JWT de acesso. " +
-                    "Envie o token nas próximas requisições no cabeçalho Authorization, no formato \"Bearer <token>\". " +
+                    "Confere o e-mail e a senha e, se estiverem corretos, grava o token de acesso no cookie " +
+                    "__Host-manji_access (HttpOnly, Secure, SameSite=Strict), que o navegador envia sozinho nas próximas requisições. " +
+                    "O token não vai no corpo da resposta e não fica acessível ao JavaScript da página. " +
+                    "Fora do navegador, o token também é aceito no cabeçalho Authorization, no formato \"Bearer <token>\". " +
                     "Por segurança, e-mail inexistente, senha errada e conta bloqueada recebem a mesma resposta. " +
-                    "Depois de 5 senhas erradas seguidas, a conta fica bloqueada por 15 minutos.")
-                .ProducesWithDescription<AuthToken>(StatusCodes.Status200OK,
-                    "Login feito. O corpo traz o token e quando ele expira.")
+                    "Depois de 5 senhas erradas seguidas, a conta fica bloqueada por 15 minutos. " +
+                    "Este endpoint aceita 5 tentativas seguidas e depois 1 por minuto.")
+                .ProducesWithDescription(StatusCodes.Status204NoContent,
+                    "Login feito. A resposta traz o cabeçalho Set-Cookie com o token de acesso.")
                 .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
                     "Dados inválidos: e-mail ausente ou mal formatado, ou senha ausente.")
                 .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
                     "E-mail ou senha inválidos, ou conta bloqueada temporariamente por excesso de tentativas.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
+                .MapPost("logout", SignOutUser)
+                .WithName(nameof(SignOutUser))
+                .RequireAuthorization()
+                .WithSummary("Sair do Manji")
+                .WithDescription(
+                    "Apaga o cookie com o token de acesso, encerrando a sessão neste navegador. " +
+                    "É preciso estar autenticado.")
+                .ProducesWithDescription(StatusCodes.Status204NoContent,
+                    "Sessão encerrada. A resposta traz o cabeçalho Set-Cookie que apaga o cookie do token.")
+                .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
+                    "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
         }
@@ -120,12 +139,22 @@ namespace Manji.WebApp.Endpoints
             return result.ToHttpResult(onSuccess: userId => TypedResults.Created((string?)null, userId));
         }
 
-        private static async Task<IResult> AuthenticateUser([FromBody] AuthenticateUserRequest request, IMediator mediator, CancellationToken cancellationToken)
+        private static async Task<IResult> AuthenticateUser([FromBody] AuthenticateUserRequest request, HttpContext context, IMediator mediator, CancellationToken cancellationToken)
         {
             AuthenticateUserCommand command = request.ToCommand();
             Result<AuthToken> result = await mediator.Send(command, cancellationToken);
 
-            return result.ToHttpResult(onSuccess: TypedResults.Ok);
+            return result.ToHttpResult(onSuccess: token =>
+            {
+                AuthCookie.Write(context.Response, token);
+                return TypedResults.NoContent();
+            });
+        }
+
+        private static IResult SignOutUser(HttpContext context)
+        {
+            AuthCookie.Delete(context.Response);
+            return TypedResults.NoContent();
         }
     }
 }
