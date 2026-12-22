@@ -20,5 +20,17 @@ namespace Manji.WebApp.Links
 
             return link.Uri.AbsoluteUri;
         }
+
+        public string ResetPasswordPage(string token)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(token);
+
+            UriBuilder link = new(new Uri(publicUrl, PageRoutes.ResetPassword))
+            {
+                Fragment = token
+            };
+
+            return link.Uri.AbsoluteUri;
+        }
     }
 }

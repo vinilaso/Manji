@@ -1,5 +1,6 @@
 ﻿using Manji.Domain.Abstractions.Identity.Services;
 using Manji.Domain.Entities.Identity;
+using Manji.Domain.Errors.Identity;
 using Manji.Domain.Patterns.Results;
 using Microsoft.AspNetCore.Identity;
 
@@ -23,6 +24,22 @@ namespace Manji.Infrastructure.Services.Identity
                 return new AuthenticationResult(AuthenticationStatus.LockedOut, user);
 
             return new AuthenticationResult(AuthenticationStatus.InvalidCredentials);
+        }
+
+        public async Task<Result<string>> GeneratePasswordResetTokenAsync(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return UserErrors.NotFoundByEmail;
+
+            if (await userManager.FindByEmailAsync(email.Trim()) is not User user)
+                return UserErrors.NotFoundByEmail;
+
+            string token = await userManager.GeneratePasswordResetTokenAsync(user);
+
+            if (string.IsNullOrWhiteSpace(token))
+                return UserErrors.PasswordResetFailure;
+
+            return token;
         }
 
         public async Task<Result<Guid>> RegisterUserAsync(string email, string name, string password, CancellationToken cancellationToken = default)

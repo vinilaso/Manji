@@ -65,7 +65,14 @@ namespace Manji.Infrastructure
                     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                 })
                 .AddEntityFrameworkStores<ManjiContext>()
-                .AddSignInManager();
+                .AddSignInManager()
+                .AddDefaultTokenProviders();
+
+            services
+                .Configure<DataProtectionTokenProviderOptions>(options =>
+                {
+                    options.TokenLifespan = TimeSpan.FromHours(1);
+                });
 
             services
                 .AddOptions<JWTSettings>()

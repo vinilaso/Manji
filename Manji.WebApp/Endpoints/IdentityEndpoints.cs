@@ -81,6 +81,23 @@ namespace Manji.WebApp.Endpoints
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
 
             group
+                .MapPost("reset-password/request", RequestPasswordReset)
+                .WithName(nameof(RequestPasswordReset))
+                .RequireRateLimiting(RateLimitPolicies.Expensive)
+                .WithSummary("Solicitar a redefinição de senha")
+                .WithDescription(
+                    "Envia ao e-mail informado um link para criar uma nova senha, se existir uma conta com esse e-mail. " +
+                    "A resposta é sempre a mesma, exista ou não a conta, para não revelar quem tem cadastro no Manji. " +
+                    "O link só pode ser usado uma vez e deixa de valer quando a senha é trocada. " +
+                    "Não é preciso estar autenticado. Este endpoint aceita 5 tentativas seguidas e depois 1 por minuto.")
+                .ProducesWithDescription(StatusCodes.Status204NoContent,
+                    "Pedido recebido. Se houver uma conta com o e-mail, o link de redefinição é enviado a ele.")
+                .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
+                    "Dados inválidos: e-mail ausente, mal formatado ou longo demais.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
                 .MapPost("login", AuthenticateUser)
                 .WithName(nameof(AuthenticateUser))
                 .RequireRateLimiting(RateLimitPolicies.Expensive)
@@ -182,6 +199,12 @@ namespace Manji.WebApp.Endpoints
         {
             Result<UserResponse> result = await mediator.Send(new GetAuthenticatedUserCommand(), cancellationToken);
             return result.ToHttpResult(TypedResults.Ok);
+        }
+
+        private static async Task<NoContent> RequestPasswordReset([FromBody] RequestPasswordResetRequest request, IMediator mediator, CancellationToken cancellationToken)
+        {
+            await mediator.Send(request.ToCommand(), cancellationToken);
+            return TypedResults.NoContent();
         }
     }
 }
