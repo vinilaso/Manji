@@ -6,6 +6,8 @@ internal static class PageRoutes
     internal const string RequestAccess = "/request-access";
     internal const string Access = "/access";
     internal const string Login = "/login";
+    internal const string UserHome = "/home";
     internal const string Account = "/account";
     internal const string ResetPassword = "/reset-password";
+    internal const string Admin = "/admin";
 }

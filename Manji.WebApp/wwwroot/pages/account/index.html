@@ -12,15 +12,14 @@
     <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body class="m-0 min-h-screen bg-ink font-sans text-ivory antialiased">
-    <div class="flex min-h-screen flex-col lg:flex-row">
+    <div class="flex min-h-screen flex-col">
+    <div data-app-header></div>
+    <div class="flex flex-1 flex-col lg:flex-row">
 
-        <div class="bg-relic relative overflow-hidden lg:min-h-screen lg:flex-[1.27] 2xl:flex-1 min-h-[220px]" aria-hidden="true" data-art-panel></div>
+        <div class="bg-relic relative overflow-hidden lg:flex-[1.27] 2xl:flex-1 min-h-[220px]" aria-hidden="true" data-art-panel></div>
 
         <main class="flex min-w-0 flex-1 flex-col justify-between gap-12 border-umber px-7 py-10 sm:px-[clamp(28px,6vw,104px)] lg:border-l">
-            <div class="flex items-center justify-between gap-6">
-                <p class="font-mono text-xs tracking-[0.2em] text-dust">MINHA CONTA</p>
-                <a href="/" class="font-mono text-xs tracking-[0.18em] text-dust underline-offset-4 hover:text-ivory hover:underline focus-visible:underline">MANJI</a>
-            </div>
+            <p class="font-mono text-xs tracking-[0.2em] text-dust">MINHA CONTA</p>
 
             <div class="flex max-w-[440px] flex-col gap-7" aria-live="polite">
                 <h1 class="font-display text-[clamp(56px,7vw,88px)] font-medium italic leading-[0.9] tracking-[-0.02em] text-ivory" data-user-greeting>Minha conta</h1>
@@ -54,6 +53,8 @@
                         </div>
                     </dl>
 
+                    <a href="/admin" class="inline-flex w-fit items-center gap-3 font-mono text-xs tracking-[0.18em] text-ivory underline-offset-4 hover:underline focus-visible:underline" data-admin-link hidden>SOLICITAÇÕES DE ACESSO <span aria-hidden="true">→</span></a>
+
                     <div class="flex flex-col gap-3">
                         <p role="alert" data-sign-out-error class="text-sm text-alert" hidden></p>
                         <button type="button" class="inline-flex w-fit items-center justify-center rounded-sm bg-ivory px-6 py-3 font-mono text-xs tracking-[0.18em] text-ink transition-colors hover:bg-linen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-linen disabled:cursor-wait disabled:opacity-60" data-busy-label="SAINDO…" data-sign-out>SAIR</button>
@@ -65,6 +66,7 @@
                 <span>USO PRIVADO · ACESSO POR CONVITE</span>
             </footer>
         </main>
+    </div>
     </div>
     <script type="module" src="/pages/account/account.js"></script>
 </body>

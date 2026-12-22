@@ -1,3 +1,4 @@
+import { mountAppHeader, renderAppHeader } from "/js/app-header.js";
 import { mountArtPanel } from "/js/art-panel.js";
 import { getAuthenticatedUser, signOut } from "/js/session.js";
 
@@ -10,6 +11,7 @@ const ROLE_LABELS = {
 
 const DATE_FORMAT = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short" });
 
+mountAppHeader(document.querySelector("[data-app-header]"), { current: "account" });
 mountArtPanel(document.querySelector("[data-art-panel]"));
 
 const views = document.querySelectorAll("[data-view]");
@@ -32,6 +34,7 @@ async function loadUser() {
             return;
         }
 
+        renderAppHeader(user);
         showUser(user);
     } catch (error) {
         document.querySelector("[data-error-message]").textContent = error.message;
@@ -45,6 +48,7 @@ function showUser(user) {
     setUserField("role", ROLE_LABELS[user.role] ?? user.role);
     setUserField("createdAt", formatDate(user.createdAt));
 
+    document.querySelector("[data-admin-link]").hidden = user.role !== "Admin";
     document.querySelector("[data-user-greeting]").textContent = `Olá, ${firstName(user.name)}`;
     document.title = `Manji — ${user.name}`;
 

@@ -4,7 +4,7 @@ import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showField
 import { getAuthenticatedUser } from "/js/session.js";
 
 const SIGN_IN_ENDPOINT = "/identity/login";
-const ACCOUNT_PAGE = "/account";
+const HOME_PAGE = "/home";
 
 mountArtPanel(document.querySelector("[data-art-panel]"));
 
@@ -16,7 +16,7 @@ redirectWhenSignedIn();
 async function redirectWhenSignedIn() {
     try {
         if (await getAuthenticatedUser())
-            location.replace(ACCOUNT_PAGE);
+            location.replace(HOME_PAGE);
     } catch {
         // Without the check, the form stays available.
     }
@@ -40,7 +40,7 @@ async function signIn(event) {
 
     try {
         await postJson(SIGN_IN_ENDPOINT, { email: email.value, password: password.value });
-        location.assign(ACCOUNT_PAGE);
+        location.assign(HOME_PAGE);
     } catch (error) {
         setBusy(form, false);
         password.value = "";
