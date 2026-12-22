@@ -19,7 +19,7 @@ namespace Manji.Application.UseCases.Identity.CompleteAccessRequest
             string hash = tokenGenerator.Hash(request.Token);
 
             if (await accessRequestRepository.FindByTokenHashAsync(hash, cancellationToken) is not AccessRequest accessRequest)
-                return AccessRequestErrors.NotFound;
+                return AccessRequestErrors.NotFoundByToken;
 
             if (accessRequest.Status is not AccessRequestStatus.Approved)
                 return AccessRequestErrors.NotApproved;

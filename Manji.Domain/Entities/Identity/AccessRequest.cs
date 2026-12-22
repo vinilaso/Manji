@@ -45,9 +45,16 @@ namespace Manji.Domain.Entities.Identity
             TokenHash = tokenHash;
         }
 
-        public Result Approve(DateTimeOffset now)
+        public Result Approve(string newToken, DateTimeOffset now)
         {
-            return Decide(AccessRequestStatus.Approved, now);
+            ArgumentException.ThrowIfNullOrWhiteSpace(newToken);
+
+            Result decision = Decide(AccessRequestStatus.Approved, now);
+
+            if (decision.IsSuccess)
+                TokenHash = newToken;
+
+            return decision;
         }
 
         public Result Reject(DateTimeOffset now)

@@ -4,6 +4,7 @@
     {
         internal const string Health = nameof(Health);
         internal const string Identity = nameof(Identity);
+        internal const string Admin = nameof(Admin);
 
         internal static readonly IReadOnlyList<(string Name, string Description)> All =
         [
@@ -11,7 +12,10 @@
                 "Verificação de saúde do aplicativo."),
 
             (Identity,
-                "Solicitação de acesso e login do usuário.")
+                "Solicitação de acesso e login do usuário."),
+
+            (Admin,
+                "Operações realizadas somente pelos administradores do sistema.")
         ];
     }
 }

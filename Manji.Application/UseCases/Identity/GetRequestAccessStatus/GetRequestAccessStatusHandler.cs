@@ -17,7 +17,7 @@ namespace Manji.Application.UseCases.Identity.GetRequestAccessStatus
             string hash = tokenGenerator.Hash(request.Token);
 
             if (await repository.FindByTokenHashAsync(hash, cancellationToken) is not AccessRequest accessRequest)
-                return AccessRequestErrors.NotFound;
+                return AccessRequestErrors.NotFoundByToken;
 
             return AccessRequestStatusResponse.From(accessRequest);
         }
