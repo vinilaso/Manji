@@ -1,4 +1,5 @@
-﻿using Manji.Domain.Patterns.Results;
+﻿using Manji.Application.UseCases.Identity;
+using Manji.Domain.Patterns.Results;
 using Manji.WebApp.Endpoints.Abstractions;
 using Manji.WebApp.Extensions;
 using Manji.WebApp.Models.Admin;
@@ -14,6 +15,25 @@ namespace Manji.WebApp.Endpoints
         public void Map(IEndpointRouteBuilder builder)
         {
             RouteGroupBuilder group = builder.MapGroup("admin").RequireAuthorization().WithTags(ApiTags.Admin);
+
+            group
+                .MapGet("access-requests", GetAccessRequests)
+                .WithName(nameof(GetAccessRequests))
+                .WithSummary("Listar solicitações de acesso")
+                .WithDescription(
+                    "Lista as solicitações de acesso com a situação informada no parâmetro status " +
+                    "(Pending, Approved ou Rejected), com e-mail, nome e datas de cada uma. " +
+                    "Só administradores podem usar este endpoint.")
+                .ProducesWithDescription<IReadOnlyList<AccessRequestResponse>>(StatusCodes.Status200OK,
+                    "Lista das solicitações com a situação informada. Vem vazia quando não há nenhuma.")
+                .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
+                    "Parâmetro status ausente ou com valor que não é Pending, Approved ou Rejected.")
+                .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
+                    "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
+                .ProducesProblemWithDescription(StatusCodes.Status403Forbidden,
+                    "O usuário autenticado não é administrador.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
 
             group
                 .MapPost("access-request/approve", ApproveAccessRequest)
@@ -35,6 +55,12 @@ namespace Manji.WebApp.Endpoints
                     "Não existe solicitação de acesso com o ID informado.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+        }
+
+        private static async Task<IResult> GetAccessRequests([AsParameters] GetAccessRequestsRequest request, IMediator mediator, CancellationToken cancellationToken)
+        {
+            Result<IReadOnlyList<AccessRequestResponse>> result = await mediator.Send(request.ToCommand(), cancellationToken);
+            return result.ToHttpResult(onSuccess: TypedResults.Ok);
         }
 
         private static async Task<IResult> ApproveAccessRequest([FromBody] ApproveAccessRequestRequest request, IMediator mediator, CancellationToken cancellationToken)

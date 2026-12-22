@@ -23,5 +23,12 @@ namespace Manji.Infrastructure.Repositories.Identity
         {
             return Set.FirstOrDefaultAsync(entity => entity.TokenHash == tokenHash, cancellationToken);
         }
+
+        public async Task<IReadOnlyList<AccessRequest>> FindAllByStatusAsync(AccessRequestStatus status, CancellationToken cancellationToken = default)
+        {
+            return await Set
+                .Where(entity => entity.Status == status)
+                .ToListAsync(cancellationToken);
+        }
     }
 }

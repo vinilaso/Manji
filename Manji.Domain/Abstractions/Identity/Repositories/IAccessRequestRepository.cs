@@ -8,5 +8,6 @@ namespace Manji.Domain.Abstractions.Identity.Repositories
         Task<AccessRequest?> FindByEmailAsync(string email, CancellationToken cancellationToken = default);
         Task<AccessRequest?> FindPendingByEmailAsync(string email, CancellationToken cancellationToken = default);
         Task<AccessRequest?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<AccessRequest>> FindAllByStatusAsync(AccessRequestStatus status, CancellationToken cancellationToken = default);
     }
 }
