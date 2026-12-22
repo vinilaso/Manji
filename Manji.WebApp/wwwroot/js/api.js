@@ -24,16 +24,30 @@ export class ApiError extends Error {
  * Sends body as JSON with POST and returns the JSON response, or null when there is none.
  * Throws ApiError when the request fails.
  */
-export async function postJson(url, body) {
+export function postJson(url, body) {
+    return sendRequest(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+    });
+}
+
+/**
+ * Sends a GET and returns the JSON response, or null when there is none.
+ * Throws ApiError when the request fails.
+ */
+export function getJson(url) {
+    return sendRequest(url, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+    });
+}
+
+async function sendRequest(url, options) {
     let response;
 
     try {
-        response = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify(body),
-            credentials: "same-origin",
-        });
+        response = await fetch(url, { ...options, credentials: "same-origin" });
     } catch {
         throw new ApiError(0, NETWORK_ERROR_MESSAGE);
     }

@@ -1,20 +1,26 @@
 import { mountArtPanel } from "/js/art-panel.js";
 import { postJson } from "/js/api.js";
 import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showFieldError, showFormError } from "/js/forms.js";
+import { getAuthenticatedUser } from "/js/session.js";
 
 const SIGN_IN_ENDPOINT = "/identity/login";
-const SIGN_OUT_ENDPOINT = "/identity/logout";
+const ACCOUNT_PAGE = "/account";
 
 mountArtPanel(document.querySelector("[data-art-panel]"));
 
 const form = document.querySelector("[data-login-form]");
-const formView = document.querySelector('[data-view="form"]');
-const signedInView = document.querySelector('[data-view="signed-in"]');
-const signOutButton = document.querySelector("[data-sign-out]");
-const signOutError = document.querySelector("[data-sign-out-error]");
 
 form.addEventListener("submit", signIn);
-signOutButton.addEventListener("click", signOut);
+redirectWhenSignedIn();
+
+async function redirectWhenSignedIn() {
+    try {
+        if (await getAuthenticatedUser())
+            location.replace(ACCOUNT_PAGE);
+    } catch {
+        // Without the check, the form stays available.
+    }
+}
 
 async function signIn(event) {
     event.preventDefault();
@@ -34,10 +40,7 @@ async function signIn(event) {
 
     try {
         await postJson(SIGN_IN_ENDPOINT, { email: email.value, password: password.value });
-
-        setBusy(form, false);
-        form.reset();
-        showSignedIn();
+        location.assign(ACCOUNT_PAGE);
     } catch (error) {
         setBusy(form, false);
         password.value = "";
@@ -50,26 +53,6 @@ async function signIn(event) {
 
         showApiError(form, error);
         focusFirstInvalid(form);
-    }
-}
-
-async function signOut() {
-    signOutError.hidden = true;
-    setButtonBusy(signOutButton, true);
-
-    try {
-        await postJson(SIGN_OUT_ENDPOINT, {});
-        showForm();
-    } catch (error) {
-        if (error.status === 401) {
-            showForm();
-            return;
-        }
-
-        signOutError.textContent = error.message;
-        signOutError.hidden = false;
-    } finally {
-        setButtonBusy(signOutButton, false);
     }
 }
 
@@ -97,22 +80,4 @@ function emailError(input) {
         return "O e-mail pode ter no máximo 256 caracteres.";
 
     return null;
-}
-
-function showSignedIn() {
-    formView.hidden = true;
-    signedInView.hidden = false;
-    signedInView.focus();
-}
-
-function showForm() {
-    signedInView.hidden = true;
-    formView.hidden = false;
-    field(form, "email").focus();
-}
-
-function setButtonBusy(button, busy) {
-    button.dataset.idleLabel ??= button.textContent;
-    button.disabled = busy;
-    button.textContent = busy ? button.dataset.busyLabel : button.dataset.idleLabel;
 }
