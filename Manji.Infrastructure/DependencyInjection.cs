@@ -3,11 +3,13 @@ using Manji.Application.Abstractions.Identity;
 using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Identity.Repositories;
 using Manji.Domain.Abstractions.Identity.Services;
+using Manji.Domain.Abstractions.Music.Repositories;
 using Manji.Domain.Abstractions.Security;
 using Manji.Domain.Entities.Identity;
 using Manji.Infrastructure.Database;
 using Manji.Infrastructure.Email;
 using Manji.Infrastructure.Repositories.Identity;
+using Manji.Infrastructure.Repositories.Music;
 using Manji.Infrastructure.Services.Identity;
 using Manji.Infrastructure.Services.Security;
 using Manji.Infrastructure.Settings;
@@ -128,6 +130,10 @@ namespace Manji.Infrastructure
         {
             services.AddScoped<IAccessRequestRepository, AccessRequestRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
+
+            services.AddScoped<IArtistRepository, ArtistRepository>();
+            services.AddScoped<IGenreRepository, GenreRepository>();
+            services.AddScoped<IMusicPreferencesRepository, MusicPreferencesRepository>();
 
             return services;
         }

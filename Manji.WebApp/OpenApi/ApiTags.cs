@@ -5,6 +5,7 @@
         internal const string Health = nameof(Health);
         internal const string Identity = nameof(Identity);
         internal const string Admin = nameof(Admin);
+        internal const string Music = nameof(Music);
 
         internal static readonly IReadOnlyList<(string Name, string Description)> All =
         [
@@ -15,7 +16,10 @@
                 "Solicitação de acesso e login do usuário."),
 
             (Admin,
-                "Operações realizadas somente pelos administradores do sistema.")
+                "Operações realizadas somente pelos administradores do sistema."),
+
+            (Music,
+                "Preferências e catálogo musical do usuário.")
         ];
     }
 }
