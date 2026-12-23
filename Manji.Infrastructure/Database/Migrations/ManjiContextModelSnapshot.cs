@@ -227,10 +227,24 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ID");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("CREATED_AT");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CREATED_BY_USER_ID");
+
                     b.Property<string>("ExternalId")
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)")
                         .HasColumnName("EXTERNAL_ID");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("ORIGIN");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -240,14 +254,19 @@ namespace Manji.Infrastructure.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("ExternalId")
                         .IsUnique()
-                        .HasFilter("[EXTERNAL_ID] IS NOT NULL");
+                        .HasFilter("[ORIGIN] = 'Catalog'");
 
                     b.HasIndex("Title")
                         .IsUnique();
 
-                    b.ToTable("MUSIC_GENRES", (string)null);
+                    b.ToTable("MUSIC_GENRES", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GENRES_ORIGIN_EXTERNAL_ID", "([ORIGIN] = 'Catalog' AND [EXTERNAL_ID] IS NOT NULL) OR ([ORIGIN] = 'Manual' AND [EXTERNAL_ID] IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
@@ -404,6 +423,16 @@ namespace Manji.Infrastructure.Database.Migrations
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Music.Artist", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Identity.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Music.Genre", b =>
                 {
                     b.HasOne("Manji.Domain.Entities.Identity.User", "CreatedBy")
                         .WithMany()

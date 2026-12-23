@@ -1,4 +1,5 @@
-﻿using Manji.Domain.Errors.Music;
+﻿using Manji.Domain.Entities.Identity;
+using Manji.Domain.Errors.Music;
 using Manji.Domain.Patterns.Results;
 
 namespace Manji.Domain.Entities.Music
@@ -9,42 +10,74 @@ namespace Manji.Domain.Entities.Music
         public string Title { get; private set; } = string.Empty;
         public string? ExternalId { get; private set; }
 
+        public Guid? CreatedByUserId { get; private set; }
+        public User? CreatedBy {  get; private set; }
+
+        public DateTimeOffset CreatedAt { get; private set; }
+        public ResourceOrigin Origin { get; private set; } = ResourceOrigin.None;
+
+        public bool IsManual => Origin is ResourceOrigin.Manual;
+
         private Genre()
         {
         }
 
-        public static Result<Genre> Create(string title, string? externalId = null)
+        public static Result<Genre> CreateFromCatalog(string externalId, string title, DateTimeOffset now)
         {
-            Result validation = Validate(title);
+            if (string.IsNullOrWhiteSpace(externalId))
+                return GenreErrors.ExternalIdRequired;
 
-            if (validation.IsFailure)
-                return validation.Error;
+            if (string.IsNullOrWhiteSpace(title))
+                return GenreErrors.TitleRequired;
+
+            return new Genre
+            {
+                Id = Guid.NewGuid(),
+                ExternalId = externalId.Trim(),
+                Title = title.Trim(),
+                CreatedAt = now,
+                Origin = ResourceOrigin.Catalog
+            };
+        }
+
+        public static Result<Genre> CreateManual(string title, Guid createdByUserId, DateTimeOffset now)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+                return GenreErrors.TitleRequired;
 
             return new Genre
             {
                 Id = Guid.NewGuid(),
                 Title = title.Trim(),
-                ExternalId = externalId
+                CreatedByUserId = createdByUserId,
+                CreatedAt = now,
+                Origin = ResourceOrigin.Manual
             };
         }
 
-        public Result Renew(string title, string? externalId)
+        public Result Refresh(string title)
         {
-            Result validation = Validate(title);
+            if (IsManual)
+                return GenreErrors.NotFromCatalog;
 
-            if (validation.IsFailure)
-                return validation.Error;
+            if (string.IsNullOrWhiteSpace(title))
+                return GenreErrors.TitleRequired;
 
             Title = title.Trim();
-            ExternalId = externalId;
 
             return Result.Success();
         }
 
-        private static Result Validate(string title)
+        public Result LinkToCatalog(string externalId)
         {
-            if (string.IsNullOrWhiteSpace(title))
-                return GenreErrors.TitleRequired;
+            if (!IsManual)
+                return GenreErrors.AlreadyFromCatalog;
+
+            if (string.IsNullOrWhiteSpace(externalId))
+                return GenreErrors.ExternalIdRequired;
+
+            ExternalId = externalId.Trim();
+            Origin = ResourceOrigin.Catalog;
 
             return Result.Success();
         }

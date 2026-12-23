@@ -26,12 +26,30 @@ namespace Manji.Infrastructure.Entities.Music
             builder.Property(genre => genre.ExternalId)
                 .HasMaxLength(64);
 
+            builder.Property(genre => genre.Origin)
+                .HasConversion<string>()
+                .HasMaxLength(32)
+                .IsRequired();
+
+            builder.Property(genre => genre.CreatedAt)
+                .ValueGeneratedNever()
+                .IsRequired();
+
+            builder.HasOne(genre => genre.CreatedBy)
+                .WithMany()
+                .HasForeignKey(genre => genre.CreatedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             builder.HasIndex(genre => genre.Title)
                 .IsUnique();
 
             builder.HasIndex(genre => genre.ExternalId)
                 .IsUnique()
-                .HasFilter("[EXTERNAL_ID] IS NOT NULL");
+                .HasFilter("[ORIGIN] = 'Catalog'");
+
+            builder.ToTable(table => table.HasCheckConstraint(
+                "CK_GENRES_ORIGIN_EXTERNAL_ID",
+                "([ORIGIN] = 'Catalog' AND [EXTERNAL_ID] IS NOT NULL) OR ([ORIGIN] = 'Manual' AND [EXTERNAL_ID] IS NULL)"));
         }
     }
 }
