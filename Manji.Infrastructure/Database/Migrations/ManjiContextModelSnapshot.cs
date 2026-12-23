@@ -172,6 +172,14 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ID");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("CREATED_AT");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CREATED_BY_USER_ID");
+
                     b.Property<string>("ExternalId")
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)")
@@ -183,6 +191,12 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnType("nvarchar(255)")
                         .HasColumnName("NAME");
 
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("ORIGIN");
+
                     b.Property<string>("PictureUrl")
                         .HasMaxLength(2048)
                         .IsUnicode(false)
@@ -191,11 +205,20 @@ namespace Manji.Infrastructure.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("ExternalId")
                         .IsUnique()
-                        .HasFilter("[EXTERNAL_ID] IS NOT NULL");
+                        .HasFilter("[ORIGIN] = 'Catalog'");
 
-                    b.ToTable("MUSIC_ARTISTS", (string)null);
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasFilter("[ORIGIN] = 'Manual'");
+
+                    b.ToTable("MUSIC_ARTISTS", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ARTISTS_ORIGIN_EXTERNAL_ID", "([ORIGIN] = 'Catalog' AND [EXTERNAL_ID] IS NOT NULL) OR ([ORIGIN] = 'Manual' AND [EXTERNAL_ID] IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Music.Genre", b =>
@@ -205,7 +228,6 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnName("ID");
 
                     b.Property<string>("ExternalId")
-                        .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)")
                         .HasColumnName("EXTERNAL_ID");
@@ -379,6 +401,16 @@ namespace Manji.Infrastructure.Database.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("IDENTITY_USER_TOKEN", (string)null);
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Music.Artist", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Identity.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreatedBy");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

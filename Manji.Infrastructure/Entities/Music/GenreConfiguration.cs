@@ -24,8 +24,7 @@ namespace Manji.Infrastructure.Entities.Music
                 .IsRequired();
 
             builder.Property(genre => genre.ExternalId)
-                .HasMaxLength(64)
-                .IsRequired();
+                .HasMaxLength(64);
 
             builder.HasIndex(genre => genre.Title)
                 .IsUnique();

@@ -1,4 +1,7 @@
-﻿namespace Manji.Domain.Entities.Music
+﻿using Manji.Domain.Errors.Music;
+using Manji.Domain.Patterns.Results;
+
+namespace Manji.Domain.Entities.Music
 {
     public sealed class Genre : IDomainEntity
     {
@@ -10,21 +13,40 @@
         {
         }
 
-        public static Genre Create(string title, string? externalId = null)
+        public static Result<Genre> Create(string title, string? externalId = null)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(title);
+            Result validation = Validate(title);
+
+            if (validation.IsFailure)
+                return validation.Error;
 
             return new Genre
             {
                 Id = Guid.NewGuid(),
-                Title = title,
+                Title = title.Trim(),
                 ExternalId = externalId
             };
         }
 
-        public void Renew(string title)
+        public Result Renew(string title, string? externalId)
         {
-            Title = title;
+            Result validation = Validate(title);
+
+            if (validation.IsFailure)
+                return validation.Error;
+
+            Title = title.Trim();
+            ExternalId = externalId;
+
+            return Result.Success();
+        }
+
+        private static Result Validate(string title)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+                return GenreErrors.TitleRequired;
+
+            return Result.Success();
         }
     }
 }
