@@ -242,6 +242,27 @@ namespace Manji.Infrastructure.Database.Migrations
                     b.ToTable("MUSIC_FAVORITE_ARTISTS", (string)null);
                 });
 
+            modelBuilder.Entity("Manji.Domain.Entities.Music.FavoriteGenre", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("USER_ID");
+
+                    b.Property<Guid>("GenreId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("GENRE_ID");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("ADDED_AT");
+
+                    b.HasKey("UserId", "GenreId");
+
+                    b.HasIndex("GenreId");
+
+                    b.ToTable("MUSIC_FAVORITE_GENRES", (string)null);
+                });
+
             modelBuilder.Entity("Manji.Domain.Entities.Music.Genre", b =>
                 {
                     b.Property<Guid>("Id")
@@ -462,6 +483,17 @@ namespace Manji.Infrastructure.Database.Migrations
                         .IsRequired();
 
                     b.Navigation("Artist");
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Music.FavoriteGenre", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Music.Genre", "Genre")
+                        .WithMany()
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Genre");
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Music.Genre", b =>
