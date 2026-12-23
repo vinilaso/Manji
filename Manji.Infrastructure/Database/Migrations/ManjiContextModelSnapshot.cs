@@ -311,6 +311,21 @@ namespace Manji.Infrastructure.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Manji.Domain.Entities.Music.MusicPreferences", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("USER_ID");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("UPDATED_AT");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("MUSIC_PREFERENCES", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -482,6 +497,12 @@ namespace Manji.Infrastructure.Database.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Manji.Domain.Entities.Music.MusicPreferences", null)
+                        .WithMany("Artists")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Artist");
                 });
 
@@ -491,6 +512,12 @@ namespace Manji.Infrastructure.Database.Migrations
                         .WithMany()
                         .HasForeignKey("GenreId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Manji.Domain.Entities.Music.MusicPreferences", null)
+                        .WithMany("Genres")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Genre");
@@ -504,6 +531,15 @@ namespace Manji.Infrastructure.Database.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Music.MusicPreferences", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Identity.User", null)
+                        .WithOne()
+                        .HasForeignKey("Manji.Domain.Entities.Music.MusicPreferences", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -555,6 +591,13 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Music.MusicPreferences", b =>
+                {
+                    b.Navigation("Artists");
+
+                    b.Navigation("Genres");
                 });
 #pragma warning restore 612, 618
         }

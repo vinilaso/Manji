@@ -1,4 +1,4 @@
-﻿namespace Manji.Domain.Errors.Music
+﻿namespace Manji.Domain.Entities.Music
 {
     public enum ResourceOrigin
     {
