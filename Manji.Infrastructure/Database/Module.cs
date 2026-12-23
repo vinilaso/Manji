@@ -3,6 +3,7 @@
     internal sealed class Module 
     {
         public static readonly Module Identity = new("IDENTITY");
+        public static readonly Module Music = new("MUSIC");
 
         public string Name { get; }
 
