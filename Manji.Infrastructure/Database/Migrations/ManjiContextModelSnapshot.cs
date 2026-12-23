@@ -166,6 +166,38 @@ namespace Manji.Infrastructure.Database.Migrations
                     b.ToTable("IDENTITY_USERS", (string)null);
                 });
 
+            modelBuilder.Entity("Manji.Domain.Entities.Music.Artist", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("EXTERNAL_ID");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("NAME");
+
+                    b.Property<string>("PictureUrl")
+                        .HasMaxLength(2048)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("PICTURE_URL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique()
+                        .HasFilter("[EXTERNAL_ID] IS NOT NULL");
+
+                    b.ToTable("MUSIC_ARTISTS", (string)null);
+                });
+
             modelBuilder.Entity("Manji.Domain.Entities.Music.Genre", b =>
                 {
                     b.Property<Guid>("Id")
@@ -187,7 +219,8 @@ namespace Manji.Infrastructure.Database.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ExternalId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[EXTERNAL_ID] IS NOT NULL");
 
                     b.HasIndex("Title")
                         .IsUnique();

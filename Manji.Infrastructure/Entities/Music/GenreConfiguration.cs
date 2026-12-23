@@ -1,5 +1,6 @@
 ﻿using Manji.Domain.Entities.Music;
 using Manji.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Manji.Infrastructure.Entities.Music
@@ -30,7 +31,8 @@ namespace Manji.Infrastructure.Entities.Music
                 .IsUnique();
 
             builder.HasIndex(genre => genre.ExternalId)
-                .IsUnique();
+                .IsUnique()
+                .HasFilter("[EXTERNAL_ID] IS NOT NULL");
         }
     }
 }
