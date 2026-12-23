@@ -11,7 +11,9 @@ namespace Manji.Infrastructure.Repositories.Music
         {
             return context.Set<MusicPreferences>()
                 .Include(preferences => preferences.Artists)
+                    .ThenInclude(favorite => favorite.Artist)
                 .Include(preferences => preferences.Genres)
+                    .ThenInclude(favorite => favorite.Genre)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(preferences => preferences.UserId == userId, cancellationToken);
         }

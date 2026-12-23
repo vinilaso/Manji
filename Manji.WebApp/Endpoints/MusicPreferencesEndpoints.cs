@@ -1,4 +1,5 @@
 ﻿using Manji.Application.UseCases.Music;
+using Manji.Application.UseCases.Music.GetMusicPreferences;
 using Manji.Domain.Entities.Music;
 using Manji.Domain.Patterns.Results;
 using Manji.WebApp.Endpoints.Abstractions;
@@ -20,6 +21,20 @@ namespace Manji.WebApp.Endpoints
                 .WithTags(ApiTags.Music);
 
             group
+                .MapGet(string.Empty, GetMusicPreferences)
+                .WithName(nameof(GetMusicPreferences))
+                .WithSummary("Consultar as preferências musicais")
+                .WithDescription(
+                    "Retorna os artistas e gêneros favoritos do usuário autenticado, na ordem em que foram adicionados. " +
+                    "Quem nunca salvou preferências recebe as duas listas vazias.")
+                .ProducesWithDescription<MusicPreferencesResponse>(StatusCodes.Status200OK,
+                    "Preferências do usuário. As listas vêm vazias quando nada foi salvo.")
+                .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
+                    "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
                 .MapPut(string.Empty, UpdateMusicPreferences)
                 .WithName(nameof(UpdateMusicPreferences))
                 .WithSummary("Atualizar as preferências musicais")
@@ -36,6 +51,12 @@ namespace Manji.WebApp.Endpoints
                     "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+        }
+
+        private static async Task<IResult> GetMusicPreferences(IMediator mediator, CancellationToken cancellationToken)
+        {
+            Result<MusicPreferencesResponse> result = await mediator.Send(new GetMusicPreferencesQuery(), cancellationToken);
+            return result.ToHttpResult(onSuccess: TypedResults.Ok);
         }
 
         private static async Task<IResult> UpdateMusicPreferences(

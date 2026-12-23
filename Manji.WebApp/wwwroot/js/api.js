@@ -33,6 +33,18 @@ export function postJson(url, body) {
 }
 
 /**
+ * Sends body as JSON with PUT and returns the JSON response, or null when there is none.
+ * Throws ApiError when the request fails.
+ */
+export function putJson(url, body) {
+    return sendRequest(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+    });
+}
+
+/**
  * Sends a GET and returns the JSON response, or null when there is none.
  * Throws ApiError when the request fails.
  */

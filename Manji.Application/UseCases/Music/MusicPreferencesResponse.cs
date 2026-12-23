@@ -7,12 +7,33 @@ namespace Manji.Application.UseCases.Music
     /// </summary>
     /// <param name="Artists">Artistas favoritos.</param>
     /// <param name="Genres">Gêneros favoritos.</param>
-    /// <param name="UpdatedAt">Data e hora (UTC) da última alteração.</param>
+    /// <param name="UpdatedAt">Data e hora (UTC) da última alteração. Vazio se as preferências nunca foram salvas.</param>
     public sealed record MusicPreferencesResponse(
         IReadOnlyList<FavoriteArtistResponse> Artists,
         IReadOnlyList<FavoriteGenreResponse> Genres,
-        DateTimeOffset UpdatedAt)
+        DateTimeOffset? UpdatedAt)
     {
+        public static readonly MusicPreferencesResponse Empty = new([], [], null);
+
+        /// <summary>
+        /// Cria a resposta a partir de preferências carregadas com os artistas e gêneros, na ordem em que foram adicionados.
+        /// </summary>
+        public static MusicPreferencesResponse From(MusicPreferences preferences)
+        {
+            ArgumentNullException.ThrowIfNull(preferences);
+
+            return new MusicPreferencesResponse(
+                Artists: [.. preferences.Artists
+                    .Where(favorite => favorite.Artist is not null)
+                    .OrderBy(favorite => favorite.AddedAt)
+                    .Select(favorite => FavoriteArtistResponse.From(favorite.Artist!))],
+                Genres: [.. preferences.Genres
+                    .Where(favorite => favorite.Genre is not null)
+                    .OrderBy(favorite => favorite.AddedAt)
+                    .Select(favorite => FavoriteGenreResponse.From(favorite.Genre!))],
+                UpdatedAt: preferences.UpdatedAt);
+        }
+
         public static MusicPreferencesResponse From(MusicPreferences preferences, IEnumerable<Artist> artists, IEnumerable<Genre> genres)
         {
             ArgumentNullException.ThrowIfNull(preferences);

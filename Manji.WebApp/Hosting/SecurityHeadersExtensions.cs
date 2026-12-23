@@ -1,4 +1,4 @@
-﻿namespace Manji.WebApp.Hosting;
+﻿﻿namespace Manji.WebApp.Hosting;
 
 internal static class SecurityHeadersExtensions
 {
@@ -37,12 +37,15 @@ internal static class SecurityHeadersExtensions
         return app;
     }
 
+    private const string DeezerApi = "https://api.deezer.com";
+    private const string DeezerImages = "https://cdn-images.dzcdn.net https://e-cdns-images.dzcdn.net";
+
     private static string BuildAppPolicy(bool isDevelopment) => string.Join("; ",
         "default-src 'self'",
-        "script-src 'self'",
+        $"script-src 'self' {DeezerApi}",
         "style-src 'self' https://fonts.googleapis.com",
         "font-src https://fonts.gstatic.com",
-        "img-src 'self' data:",
+        $"img-src 'self' data: {DeezerImages}",
         $"connect-src {ConnectSources(isDevelopment)}",
         "frame-ancestors 'none'",
         "base-uri 'self'",
