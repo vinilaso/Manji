@@ -25,6 +25,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Net.Http.Headers;
+using Manji.Domain.Abstractions.Gallery.Repositories;
+using Manji.Infrastructure.Repositories.Gallery;
 
 namespace Manji.Infrastructure
 {
@@ -142,6 +144,8 @@ namespace Manji.Infrastructure
             services.AddScoped<IAlbumRepository, AlbumRepository>();
             services.AddScoped<ITrackRepository, TrackRepository>();
             services.AddScoped<IDailyTrackRepository, DailyTrackRepository>();
+
+            services.AddScoped<ICollectionRepository, CollectionRepository>();
 
             return services;
         }

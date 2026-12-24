@@ -6,6 +6,7 @@
         internal const string Identity = nameof(Identity);
         internal const string Admin = nameof(Admin);
         internal const string Music = nameof(Music);
+        internal const string Gallery = nameof(Gallery);
 
         internal static readonly IReadOnlyList<(string Name, string Description)> All =
         [
@@ -19,7 +20,10 @@
                 "Operações realizadas somente pelos administradores do sistema."),
 
             (Music,
-                "Preferências e catálogo musical do usuário.")
+                "Preferências e catálogo musical do usuário."),
+
+            (Gallery,
+                "Coleções da galeria de fotos e vídeos.")
         ];
     }
 }
