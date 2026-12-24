@@ -39,6 +39,7 @@ internal static class SecurityHeadersExtensions
 
     private const string DeezerApi = "https://api.deezer.com";
     private const string DeezerImages = "https://cdn-images.dzcdn.net https://e-cdns-images.dzcdn.net";
+    private const string DeezerPreviews = "https://*.dzcdn.net";
 
     private static string BuildAppPolicy(bool isDevelopment) => string.Join("; ",
         "default-src 'self'",
@@ -46,6 +47,7 @@ internal static class SecurityHeadersExtensions
         "style-src 'self' https://fonts.googleapis.com",
         "font-src https://fonts.gstatic.com",
         $"img-src 'self' data: {DeezerImages}",
+        $"media-src 'self' {DeezerPreviews}",
         $"connect-src {ConnectSources(isDevelopment)}",
         "frame-ancestors 'none'",
         "base-uri 'self'",

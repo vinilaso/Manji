@@ -1,4 +1,5 @@
 ﻿using Manji.Application.Behaviors;
+using Manji.Application.Services.Music;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -10,6 +11,7 @@ namespace Manji.Application
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.TryAddSingleton(TimeProvider.System);
+            services.AddScoped<CatalogTrackImporter>();
 
             services
                 .AddMediatR();

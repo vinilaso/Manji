@@ -272,6 +272,38 @@ namespace Manji.Infrastructure.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Manji.Domain.Entities.Music.DailyTrack", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("DATE");
+
+                    b.Property<DateTimeOffset>("GeneratedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("GENERATED_AT");
+
+                    b.Property<Guid>("TrackId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("TRACK_ID");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("USER_ID");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrackId");
+
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("MUSIC_DAILY_TRACKS", (string)null);
+                });
+
             modelBuilder.Entity("Manji.Domain.Entities.Music.FavoriteArtist", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -627,6 +659,23 @@ namespace Manji.Infrastructure.Database.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Music.DailyTrack", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Music.Track", "Track")
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Manji.Domain.Entities.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Track");
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Music.FavoriteArtist", b =>

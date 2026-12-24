@@ -32,7 +32,7 @@
                 <section aria-labelledby="daily-track-title" class="flex w-full max-w-[760px] min-w-0 flex-col gap-6 rounded-[28px] border border-umber bg-soot p-[clamp(20px,3vw,32px)]">
                     <div class="flex items-center justify-between gap-3">
                         <h2 id="daily-track-title" class="font-mono text-xs font-medium tracking-[0.2em] text-linen">MÚSICA DO DIA</h2>
-                        <span class="font-mono text-xs tracking-[0.2em] text-ash">EM BREVE</span>
+                        <span class="font-mono text-xs tracking-[0.2em] text-ash">VIA DEEZER</span>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-center gap-7">
@@ -51,10 +51,11 @@
                                 </g>
                                 <rect x="102" y="82" width="36" height="10" rx="5" fill="url(#chrome-home)" />
                             </svg>
+                            <img alt="" referrerpolicy="no-referrer" class="absolute inset-0 h-full w-full object-cover" data-daily-track-cover hidden />
                         </div>
-                        <div class="flex min-w-0 flex-[1_1_220px] flex-col gap-2.5">
-                            <p class="font-display text-[34px] leading-[1.1] text-ivory">A música do dia chega em breve.</p>
-                            <p class="text-[15px] leading-relaxed text-dust">Todo dia, uma música escolhida para você aparece aqui, com uma prévia de 30 segundos para ouvir.</p>
+                        <div class="flex min-w-0 flex-[1_1_220px] flex-col gap-2.5" aria-live="polite" aria-busy="true" data-daily-track>
+                            <p class="font-display text-[34px] leading-[1.1] text-ivory">Buscando a música do dia…</p>
+                            <p class="text-[15px] leading-relaxed text-dust">A música do dia aparece aqui, com uma prévia de 30 segundos para ouvir.</p>
                         </div>
                     </div>
                 </section>

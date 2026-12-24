@@ -38,5 +38,20 @@ namespace Manji.Domain.Errors.Music
             "Track.AlreadyFromCatalog",
             "A música já está ligada ao catálogo."
         );
+
+        public static readonly Error MissingSearchTerms = Error.Validation(
+            "Track.MissingSearchTerms",
+            "Informe o nome da música e o nome do artista."
+        );
+
+        public static readonly Error NotFoundInCatalog = Error.NotFound(
+            "Track.NotFoundInCatalog",
+            "A música não foi encontrada no catálogo."
+        );
+
+        public static readonly Error CatalogUnavailable = Error.External(
+            "Track.CatalogUnavailable",
+            "O catálogo de músicas está indisponível no momento."
+        );
     }
 }

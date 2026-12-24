@@ -3,7 +3,9 @@ using Manji.Application.Abstractions.Identity;
 using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Identity.Repositories;
 using Manji.Domain.Abstractions.Identity.Services;
+using Manji.Domain.Abstractions.Music.Recommendations;
 using Manji.Domain.Abstractions.Music.Repositories;
+using Manji.Domain.Abstractions.Music.Services;
 using Manji.Domain.Abstractions.Security;
 using Manji.Domain.Entities.Identity;
 using Manji.Infrastructure.Database;
@@ -11,6 +13,8 @@ using Manji.Infrastructure.Email;
 using Manji.Infrastructure.Repositories.Identity;
 using Manji.Infrastructure.Repositories.Music;
 using Manji.Infrastructure.Services.Identity;
+using Manji.Infrastructure.Services.Music.Deezer;
+using Manji.Infrastructure.Services.Music.Recommendations;
 using Manji.Infrastructure.Services.Security;
 using Manji.Infrastructure.Settings;
 using Microsoft.AspNetCore.Identity;
@@ -33,6 +37,7 @@ namespace Manji.Infrastructure
                 .AddIdentity()
                 .AddRepositories()
                 .AddEmail()
+                .AddMusicServices()
                 .AddLocalServices();
         }
 
@@ -134,6 +139,9 @@ namespace Manji.Infrastructure
             services.AddScoped<IArtistRepository, ArtistRepository>();
             services.AddScoped<IGenreRepository, GenreRepository>();
             services.AddScoped<IMusicPreferencesRepository, MusicPreferencesRepository>();
+            services.AddScoped<IAlbumRepository, AlbumRepository>();
+            services.AddScoped<ITrackRepository, TrackRepository>();
+            services.AddScoped<IDailyTrackRepository, DailyTrackRepository>();
 
             return services;
         }
@@ -152,6 +160,31 @@ namespace Manji.Infrastructure
 
                 client.BaseAddress = new Uri("https://api.resend.com");
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("manji-webapp", "1.0"));
+            });
+
+            return services;
+        }
+
+        private static IServiceCollection AddMusicServices(this IServiceCollection services)
+        {
+            services.AddHttpClient<IMusicCatalog, DeezerMusicCatalog>(client =>
+            {
+                client.BaseAddress = DeezerMusicCatalog.BaseAddress;
+                client.Timeout = TimeSpan.FromSeconds(10);
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            });
+
+            services.AddOptions<OpenRouterSettings>()
+                .BindConfiguration(OpenRouterSettings.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
+            services.AddHttpClient<IDailyTrackProvider, OpenRouterDailyTrackProvider>(client =>
+            {
+                client.BaseAddress = OpenRouterDailyTrackProvider.BaseAddress;
+                client.Timeout = TimeSpan.FromSeconds(60);
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("manji-webapp", "1.0"));
             });
