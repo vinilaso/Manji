@@ -12,6 +12,25 @@ namespace Manji.Infrastructure.Services.Music.Recommendations
         private const int MaxFocusGenres = 2;
         private const int MaxNameLength = 80;
 
+        /// <summary>
+        /// Instruções fixas de papel e formato, enviadas como mensagem de sistema.
+        /// </summary>
+        internal static readonly string SystemMessage = $$"""
+            You are a music curator who recommends songs that exist on Deezer.
+
+            Output format (follow it exactly):
+            - Reply with a single JSON array and nothing else.
+            - Do not use Markdown, code fences, comments, explanations, notes or corrections.
+            - The array has exactly {{SuggestionCount}} objects, each with exactly two string keys: "artist" and "title".
+            - "artist" is the main artist only, with the official spelling used on streaming services. Do not list featured artists.
+            - "title" is the official song title only. Do not include the artist name, "feat.", "(Remix)", "(Live)", "(Remastered)", album names or years.
+            - Each artist appears at most once.
+            - If you are not sure a song exists with that exact title, choose a different song.
+
+            Example of a valid reply:
+            [{"artist":"Caetano Veloso","title":"Leãozinho"},{"artist":"Björk","title":"Jóga"}]
+            """;
+
         private static readonly string[] Angles =
         [
             "lesser-known artists with a small but devoted following",
@@ -24,6 +43,9 @@ namespace Manji.Infrastructure.Services.Music.Recommendations
             "underground or independent releases"
         ];
 
+        /// <summary>
+        /// Monta o pedido do dia, enviado como mensagem do usuário.
+        /// </summary>
         internal static string Build(
             IReadOnlyList<string> artists,
             IReadOnlyList<string> genres,
@@ -53,12 +75,13 @@ namespace Manji.Infrastructure.Services.Music.Recommendations
             prompt.AppendLine($"Focus today on {angle}.");
             prompt.AppendLine();
             prompt.AppendLine("Rules:");
-            prompt.AppendLine("- Only real songs, officially released and available on streaming services.");
-            prompt.AppendLine("- At most one song per artist.");
+            prompt.AppendLine("- Only real songs, officially released and available on Deezer.");
+            prompt.AppendLine("- Prefer the original studio version of each song.");
             prompt.AppendLine("- Avoid the most obvious picks. Mix well-known and lesser-known artists.");
+            prompt.AppendLine("- The songs should suit the taste described above, not just share a genre label.");
 
             if (artists.Count > 0)
-                prompt.AppendLine($"- Do not include songs by {FormatList(artists)}.");
+                prompt.AppendLine($"- Do not include songs by the favorite artists themselves: {FormatList(artists)}.");
 
             if (recentArtists.Length > 0)
                 prompt.AppendLine($"- Do not include songs by these recently suggested artists: {FormatList(recentArtists)}.");
@@ -72,16 +95,15 @@ namespace Manji.Infrastructure.Services.Music.Recommendations
             }
 
             prompt.AppendLine();
-            prompt.AppendLine("Respond only with JSON, no extra text:");
-            prompt.Append("""[{"artist":"...","title":"..."}]""");
+            prompt.Append($"Reply only with the JSON array of {SuggestionCount} songs.");
 
             return prompt.ToString();
         }
 
         private static string BuildRequest(string[] artists, string[] genres) => (artists.Length, genres.Length) switch
         {
-            ( > 0, > 0) => $"Recommend {SuggestionCount} songs for someone who loves {FormatList(artists)} and the genres {FormatList(genres)}.",
-            ( > 0, _) => $"Recommend {SuggestionCount} songs for someone who loves {FormatList(artists)}.",
+            ( > 0, > 0) => $"Recommend {SuggestionCount} songs for someone who loves the artists {FormatList(artists)} and the genres {FormatList(genres)}.",
+            ( > 0, _) => $"Recommend {SuggestionCount} songs for someone who loves the artists {FormatList(artists)}.",
             _ => $"Recommend {SuggestionCount} songs for someone who loves the genres {FormatList(genres)}."
         };
 
