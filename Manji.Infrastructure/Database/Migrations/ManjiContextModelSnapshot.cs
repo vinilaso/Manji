@@ -377,6 +377,85 @@ namespace Manji.Infrastructure.Database.Migrations
                     b.ToTable("MUSIC_PREFERENCES", (string)null);
                 });
 
+            modelBuilder.Entity("Manji.Domain.Entities.Music.Track", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<Guid?>("AlbumId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ALBUM_ID");
+
+                    b.Property<Guid>("ArtistId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ARTIST_ID");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("CREATED_AT");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CREATED_BY_USER_ID");
+
+                    b.Property<int?>("DurationInSeconds")
+                        .HasColumnType("int")
+                        .HasColumnName("DURATION_IN_SECONDS");
+
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("EXTERNAL_ID");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("ORIGIN");
+
+                    b.Property<string>("PreviewUrl")
+                        .HasMaxLength(2048)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("PREVIEW_URL");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("TITLE");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(2048)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2048)")
+                        .HasColumnName("URL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlbumId");
+
+                    b.HasIndex("ArtistId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique()
+                        .HasFilter("[ORIGIN] = 'Catalog'");
+
+                    b.HasIndex("ArtistId", "Title")
+                        .IsUnique()
+                        .HasFilter("[ORIGIN] = 'Manual'");
+
+                    b.ToTable("MUSIC_TRACKS", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TRACKS_DURATION_IN_SECONDS", "[DURATION_IN_SECONDS] IS NULL OR [DURATION_IN_SECONDS] >= 0");
+
+                            t.HasCheckConstraint("CK_TRACKS_ORIGIN_EXTERNAL_ID", "([ORIGIN] = 'Catalog' AND [EXTERNAL_ID] IS NOT NULL AND [URL] IS NOT NULL) OR ([ORIGIN] = 'Manual' AND [EXTERNAL_ID] IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -601,6 +680,31 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasForeignKey("Manji.Domain.Entities.Music.MusicPreferences", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Music.Track", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Music.Album", "Album")
+                        .WithMany()
+                        .HasForeignKey("AlbumId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Manji.Domain.Entities.Music.Artist", "Artist")
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Manji.Domain.Entities.Identity.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Album");
+
+                    b.Navigation("Artist");
+
+                    b.Navigation("CreatedBy");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
