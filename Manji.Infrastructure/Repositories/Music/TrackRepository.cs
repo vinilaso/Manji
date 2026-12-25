@@ -11,5 +11,13 @@ namespace Manji.Infrastructure.Repositories.Music
         {
             return Set.FirstOrDefaultAsync(track => track.ExternalId == externalId, cancellationToken);
         }
+
+        public Task<Track?> FindWithArtistAndAlbumAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            return Set
+                .Include(track => track.Artist)
+                .Include(track => track.Album)
+                .FirstOrDefaultAsync(track => track.Id == id, cancellationToken);
+        }
     }
 }

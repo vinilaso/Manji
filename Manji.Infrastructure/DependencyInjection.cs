@@ -151,6 +151,7 @@ namespace Manji.Infrastructure
             services.AddScoped<IDailyTrackRepository, DailyTrackRepository>();
 
             services.AddScoped<ICollectionRepository, CollectionRepository>();
+            services.AddScoped<IMemoryRepository, MemoryRepository>();
 
             services.AddScoped<IStoredFileRepository, StoredFileRepository>();
 

@@ -71,6 +71,32 @@ namespace Manji.WebApp.Endpoints
                     "Não existe coleção com o ID informado.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
+                .MapPost("collections/{collectionId:guid}/memories", CreateMemory)
+                .WithName(nameof(CreateMemory))
+                .WithSummary("Criar uma memória")
+                .WithDescription(
+                    "Cria uma memória na coleção a partir de um arquivo enviado em POST /files, com legenda e música opcionais. " +
+                    "A música pode ser uma já cadastrada no Manji (trackId) ou uma faixa do Deezer (deezerTrackId), " +
+                    "que o Manji busca no Deezer e cadastra. Informe no máximo uma das duas. " +
+                    "O arquivo precisa ter sido enviado pelo usuário autenticado e não pode estar em uso por outra memória.")
+                .ProducesWithDescription<MemoryResponse>(StatusCodes.Status201Created,
+                    "Memória criada.")
+                .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
+                    "Dados inválidos: arquivo ausente, legenda longa demais, ID do Deezer inválido ou as duas músicas informadas.")
+                .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
+                    "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
+                .ProducesProblemWithDescription(StatusCodes.Status403Forbidden,
+                    "O arquivo foi enviado por outro usuário.")
+                .ProducesProblemWithDescription(StatusCodes.Status404NotFound,
+                    "A coleção, o arquivo, a música do Manji ou a faixa do Deezer não foram encontrados.")
+                .ProducesProblemWithDescription(StatusCodes.Status409Conflict,
+                    "O arquivo já está em uso por outra memória.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.")
+                .ProducesProblemWithDescription(StatusCodes.Status502BadGateway,
+                    "O Deezer está indisponível no momento.");
         }
 
         private static async Task<IResult> CreateCollection([FromBody]CollectionRequest request, IMediator mediator, CancellationToken cancellationToken)
@@ -81,7 +107,6 @@ namespace Manji.WebApp.Endpoints
             return result.ToHttpResult(onSuccess: guid => TypedResults.Created($"/gallery/collections/{guid}"));
         }
 
-        /// <param name="id">ID da coleção.</param>
         private static async Task<IResult> GetCollection([FromRoute]Guid id, IMediator mediator, CancellationToken cancellationToken)
         {
             GetCollectionQuery query = new(id);
@@ -90,13 +115,24 @@ namespace Manji.WebApp.Endpoints
             return result.ToHttpResult(onSuccess: TypedResults.Ok);
         }
 
-        /// <param name="id">ID da coleção.</param>
         private static async Task<IResult> UpdateCollection([FromRoute]Guid id, [FromBody]CollectionRequest request, IMediator mediator, CancellationToken cancellationToken)
         {
             UpdateCollectionCommand command = new(id, request.Name, request.Description);
             Result<CollectionResponse> result = await mediator.Send(command, cancellationToken);
 
             return result.ToHttpResult(onSuccess: TypedResults.Ok);
+        }
+
+        private static async Task<IResult> CreateMemory(
+            [FromRoute] Guid collectionId,
+            [FromBody] CreateMemoryRequest request,
+            IMediator mediator,
+            CancellationToken cancellationToken)
+        {
+            Result<MemoryResponse> result = await mediator.Send(request.ToCommand(collectionId), cancellationToken);
+
+            return result.ToHttpResult(onSuccess: memory =>
+                TypedResults.Created($"/gallery/collections/{collectionId}/memories/{memory.Id}", memory));
         }
     }
 }

@@ -46,10 +46,35 @@ namespace Manji.Infrastructure.Services.Music.Deezer
             return TrackErrors.NotFoundInCatalog;
         }
 
-        private async Task<Result<IReadOnlyList<DeezerTrack>>> SearchAsync(string query, CancellationToken cancellationToken)
+        public async Task<Result<CatalogTrack>> GetTrackAsync(string externalId, CancellationToken cancellationToken = default)
         {
-            string path = DeezerApiPaths.SearchTracks(query, SearchLimit);
+            if (string.IsNullOrWhiteSpace(externalId) || !externalId.All(char.IsAsciiDigit))
+                return TrackErrors.NotFoundInCatalog;
 
+            Result<DeezerTrackLookup> lookup = await GetAsync<DeezerTrackLookup>(DeezerApiPaths.FindTrack(externalId), cancellationToken);
+
+            if (lookup.IsFailure)
+                return lookup.Error;
+
+            if (lookup.Value.Error is DeezerError error)
+            {
+                if (error.Code == DeezerError.DataNotFoundCode)
+                    return TrackErrors.NotFoundInCatalog;
+
+                logger.LogWarning("Deezer error {Code} ({Type}: {Message}) for track {ExternalId}.", error.Code, error.Type, error.Message, externalId);
+                return TrackErrors.CatalogUnavailable;
+            }
+
+            DeezerTrack track = lookup.Value.ToTrack();
+
+            if (track is not { Id: > 0, Title: not null, Artist: { Id: > 0, Name: not null } })
+                return TrackErrors.NotFoundInCatalog;
+
+            return ToCatalogTrack(track);
+        }
+
+        private async Task<Result<T>> GetAsync<T>(string path, CancellationToken cancellationToken) where T : class
+        {
             try
             {
                 using HttpResponseMessage response = await httpClient.GetAsync(path, cancellationToken);
@@ -60,7 +85,7 @@ namespace Manji.Infrastructure.Services.Music.Deezer
                     return TrackErrors.CatalogUnavailable;
                 }
 
-                DeezerSearchResponse? body = await response.Content.ReadFromJsonAsync<DeezerSearchResponse>(cancellationToken);
+                T? body = await response.Content.ReadFromJsonAsync<T>(cancellationToken);
 
                 if (body is null)
                 {
@@ -68,20 +93,7 @@ namespace Manji.Infrastructure.Services.Music.Deezer
                     return TrackErrors.CatalogUnavailable;
                 }
 
-                if (body.Error is DeezerError error)
-                {
-                    if (error.Code == DeezerError.DataNotFoundCode)
-                        return Result.Success<IReadOnlyList<DeezerTrack>>([]);
-
-                    if (error.Code == DeezerError.QuotaExceededCode)
-                        logger.LogWarning("Deezer quota exceeded for {Path}.", path);
-                    else
-                        logger.LogWarning("Deezer error {Code} ({Type}: {Message}) for {Path}.", error.Code, error.Type, error.Message, path);
-
-                    return TrackErrors.CatalogUnavailable;
-                }
-
-                return Result.Success(body.Data ?? []);
+                return body;
             }
             catch (HttpRequestException e)
             {
@@ -98,6 +110,31 @@ namespace Manji.Infrastructure.Services.Music.Deezer
                 logger.LogWarning(e, "Deezer returned an unexpected body for {Path}.", path);
                 return TrackErrors.CatalogUnavailable;
             }
+        }
+
+        private async Task<Result<IReadOnlyList<DeezerTrack>>> SearchAsync(string query, CancellationToken cancellationToken)
+        {
+            string path = DeezerApiPaths.SearchTracks(query, SearchLimit);
+
+            Result<DeezerSearchResponse> response = await GetAsync<DeezerSearchResponse>(path, cancellationToken);
+
+            if (response.IsFailure)
+                return response.Error;
+
+            if (response.Value.Error is DeezerError error)
+            {
+                if (error.Code == DeezerError.DataNotFoundCode)
+                    return Result.Success<IReadOnlyList<DeezerTrack>>([]);
+
+                if (error.Code == DeezerError.QuotaExceededCode)
+                    logger.LogWarning("Deezer quota exceeded for {Path}.", path);
+                else
+                    logger.LogWarning("Deezer error {Code} ({Type}: {Message}) for {Path}.", error.Code, error.Type, error.Message, path);
+
+                return TrackErrors.CatalogUnavailable;
+            }
+
+            return Result.Success(response.Value.Data ?? []);
         }
 
         private static DeezerTrack? SelectBestMatch(IReadOnlyList<DeezerTrack> candidates, string title, string artistName)
@@ -242,6 +279,20 @@ namespace Manji.Infrastructure.Services.Music.Deezer
         {
             public const int DataNotFoundCode = 800;
             public const int QuotaExceededCode = 4;
+        }
+
+        private sealed record DeezerTrackLookup(
+            [property: JsonPropertyName("id")] long Id,
+            [property: JsonPropertyName("title")] string? Title,
+            [property: JsonPropertyName("title_short")] string? TitleShort,
+            [property: JsonPropertyName("link")] string? Link,
+            [property: JsonPropertyName("duration")] int Duration,
+            [property: JsonPropertyName("preview")] string? Preview,
+            [property: JsonPropertyName("artist")] DeezerArtist? Artist,
+            [property: JsonPropertyName("album")] DeezerAlbum? Album,
+            [property: JsonPropertyName("error")] DeezerError? Error)
+        {
+            public DeezerTrack ToTrack() => new(Id, Title, TitleShort, Link, Duration, Preview, Artist, Album);
         }
     }
 }

@@ -53,5 +53,10 @@ namespace Manji.Domain.Errors.Music
             "Track.CatalogUnavailable",
             "O catálogo de músicas está indisponível no momento."
         );
+
+        public static readonly Error NotFound = Error.NotFound(
+            "Track.NotFound",
+            "Não foi encontrada uma música com o ID informado."
+        );
     }
 }

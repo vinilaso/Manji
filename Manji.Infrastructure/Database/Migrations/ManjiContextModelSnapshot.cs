@@ -150,6 +150,51 @@ namespace Manji.Infrastructure.Database.Migrations
                     b.ToTable("GALLERY_COLLECTIONS", (string)null);
                 });
 
+            modelBuilder.Entity("Manji.Domain.Entities.Gallery.Memory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<string>("Caption")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("CAPTION");
+
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("COLLECTION_ID");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("CREATED_AT");
+
+                    b.Property<Guid>("CreatedById")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CREATED_BY_ID");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("FILE_ID");
+
+                    b.Property<Guid?>("TrackId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("TRACK_ID");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("FileId")
+                        .IsUnique();
+
+                    b.HasIndex("TrackId");
+
+                    b.HasIndex("CollectionId", "CreatedAt");
+
+                    b.ToTable("GALLERY_MEMORIES", (string)null);
+                });
+
             modelBuilder.Entity("Manji.Domain.Entities.Identity.AccessRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -789,6 +834,40 @@ namespace Manji.Infrastructure.Database.Migrations
                         .IsRequired();
 
                     b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Gallery.Memory", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Gallery.Collection", "Collection")
+                        .WithMany()
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Manji.Domain.Entities.Identity.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Manji.Domain.Entities.Files.StoredFile", "File")
+                        .WithOne()
+                        .HasForeignKey("Manji.Domain.Entities.Gallery.Memory", "FileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Manji.Domain.Entities.Music.Track", "Track")
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Collection");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("File");
+
+                    b.Navigation("Track");
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Music.Album", b =>
