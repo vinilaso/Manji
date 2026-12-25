@@ -1,6 +1,9 @@
 ﻿using Manji.Application.Abstractions.Email;
+using Manji.Application.Abstractions.Files;
 using Manji.Application.Abstractions.Identity;
 using Manji.Domain.Abstractions.Database;
+using Manji.Domain.Abstractions.Files.Repositories;
+using Manji.Domain.Abstractions.Gallery.Repositories;
 using Manji.Domain.Abstractions.Identity.Repositories;
 using Manji.Domain.Abstractions.Identity.Services;
 using Manji.Domain.Abstractions.Music.Recommendations;
@@ -10,23 +13,24 @@ using Manji.Domain.Abstractions.Security;
 using Manji.Domain.Entities.Identity;
 using Manji.Infrastructure.Database;
 using Manji.Infrastructure.Email;
+using Manji.Infrastructure.Repositories.Files;
+using Manji.Infrastructure.Repositories.Gallery;
 using Manji.Infrastructure.Repositories.Identity;
 using Manji.Infrastructure.Repositories.Music;
+using Manji.Infrastructure.Services.Files;
 using Manji.Infrastructure.Services.Identity;
 using Manji.Infrastructure.Services.Music.Deezer;
 using Manji.Infrastructure.Services.Music.Recommendations;
 using Manji.Infrastructure.Services.Security;
 using Manji.Infrastructure.Settings;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Net.Http.Headers;
-using Manji.Domain.Abstractions.Gallery.Repositories;
-using Manji.Infrastructure.Repositories.Gallery;
 
 namespace Manji.Infrastructure
 {
@@ -40,7 +44,8 @@ namespace Manji.Infrastructure
                 .AddRepositories()
                 .AddEmail()
                 .AddMusicServices()
-                .AddLocalServices();
+                .AddLocalServices()
+                .AddFileStorage();
         }
 
         private static IServiceCollection AddSQLServer(this IServiceCollection services, IConfiguration configuration)
@@ -147,6 +152,8 @@ namespace Manji.Infrastructure
 
             services.AddScoped<ICollectionRepository, CollectionRepository>();
 
+            services.AddScoped<IStoredFileRepository, StoredFileRepository>();
+
             return services;
         }
 
@@ -199,6 +206,21 @@ namespace Manji.Infrastructure
         private static IServiceCollection AddLocalServices(this IServiceCollection services)
         {
             services.AddSingleton<ISecureTokenGenerator, SHA256SecureTokenGenerator>();
+            return services;
+        }
+
+        private static IServiceCollection AddFileStorage(this IServiceCollection services)
+        {
+            services.AddOptions<FileStorageSettings>()
+                .BindConfiguration(FileStorageSettings.SectionName)
+                .ValidateDataAnnotations()
+                .Validate(settings => Directory.Exists(settings.RootPath), "FileStorage:RootPath must be an existing directory.")
+                .ValidateOnStart();
+
+            services.AddSingleton<IFileTypeDetector, SignatureFileTypeDetector>();
+            services.AddSingleton<IFileUploadLimits, FileUploadLimits>();
+            services.AddSingleton<IFileStorage, LocalFileStorage>();
+
             return services;
         }
     }

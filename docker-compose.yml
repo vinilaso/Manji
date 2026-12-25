@@ -40,6 +40,8 @@ services:
     restart: unless-stopped
     networks:
       - tunnel
+    volumes:
+      - ${MANJI_MEDIA_DIR}:/var/manji/media
 
   cloudflared:
     image: cloudflare/cloudflared:latest

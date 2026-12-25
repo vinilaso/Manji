@@ -22,6 +22,99 @@ namespace Manji.Infrastructure.Database.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Manji.Domain.Entities.Files.StoredFile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<DateTimeOffset?>("AttachedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("ATTACHED_AT");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("CONTENT_TYPE");
+
+                    b.Property<double?>("DurationInSeconds")
+                        .HasColumnType("float")
+                        .HasColumnName("DURATION_IN_SECONDS");
+
+                    b.Property<bool?>("HasAudio")
+                        .HasColumnType("bit")
+                        .HasColumnName("HAS_AUDIO");
+
+                    b.Property<int?>("Height")
+                        .HasColumnType("int")
+                        .HasColumnName("HEIGHT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("KIND");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("ORIGINAL_FILE_NAME");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .HasColumnName("SHA256")
+                        .IsFixedLength();
+
+                    b.Property<long>("SizeInBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("SIZE_IN_BYTES");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("STATUS");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(260)")
+                        .HasColumnName("STORAGE_PATH");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("UPLOADED_AT");
+
+                    b.Property<Guid>("UploadedById")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("UPLOADED_BY_ID");
+
+                    b.Property<int?>("Width")
+                        .HasColumnType("int")
+                        .HasColumnName("WIDTH");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoragePath")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "UploadedAt");
+
+                    b.HasIndex("UploadedById", "Sha256");
+
+                    b.ToTable("FILES_STORED_FILES", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_FILES_STORED_FILES_SIZE_IN_BYTES", "[SIZE_IN_BYTES] > 0");
+                        });
+                });
+
             modelBuilder.Entity("Manji.Domain.Entities.Gallery.Collection", b =>
                 {
                     b.Property<Guid>("Id")
@@ -674,6 +767,17 @@ namespace Manji.Infrastructure.Database.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("IDENTITY_USER_TOKEN", (string)null);
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Files.StoredFile", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Identity.User", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("UploadedBy");
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Gallery.Collection", b =>
