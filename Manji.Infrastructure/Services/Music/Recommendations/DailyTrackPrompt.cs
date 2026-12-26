@@ -12,9 +12,6 @@ namespace Manji.Infrastructure.Services.Music.Recommendations
         private const int MaxFocusGenres = 2;
         private const int MaxNameLength = 80;
 
-        /// <summary>
-        /// Instruções fixas de papel e formato, enviadas como mensagem de sistema.
-        /// </summary>
         internal static readonly string SystemMessage = $$"""
             You are a music curator who recommends songs that exist on Deezer.
 
@@ -43,9 +40,6 @@ namespace Manji.Infrastructure.Services.Music.Recommendations
             "underground or independent releases"
         ];
 
-        /// <summary>
-        /// Monta o pedido do dia, enviado como mensagem do usuário.
-        /// </summary>
         internal static string Build(
             IReadOnlyList<string> artists,
             IReadOnlyList<string> genres,
@@ -79,9 +73,6 @@ namespace Manji.Infrastructure.Services.Music.Recommendations
             prompt.AppendLine("- Prefer the original studio version of each song.");
             prompt.AppendLine("- Avoid the most obvious picks. Mix well-known and lesser-known artists.");
             prompt.AppendLine("- The songs should suit the taste described above, not just share a genre label.");
-
-            if (artists.Count > 0)
-                prompt.AppendLine($"- Do not include songs by the favorite artists themselves: {FormatList(artists)}.");
 
             if (recentArtists.Length > 0)
                 prompt.AppendLine($"- Do not include songs by these recently suggested artists: {FormatList(recentArtists)}.");

@@ -188,17 +188,16 @@ namespace Manji.Infrastructure
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             });
 
-            services.AddOptions<OpenRouterSettings>()
-                .BindConfiguration(OpenRouterSettings.SectionName)
+            services.AddOptions<AnthropicSettings>()
+                .BindConfiguration(AnthropicSettings.SectionName)
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
-            services.AddHttpClient<IDailyTrackProvider, OpenRouterDailyTrackProvider>(client =>
+            services.AddHttpClient<IDailyTrackProvider, AnthropicDailyTrackProvider>(client =>
             {
-                client.BaseAddress = OpenRouterDailyTrackProvider.BaseAddress;
+                client.BaseAddress = AnthropicDailyTrackProvider.BaseAddress;
                 client.Timeout = TimeSpan.FromSeconds(60);
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("manji-webapp", "1.0"));
             });
 
             return services;

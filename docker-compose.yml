@@ -27,6 +27,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       RateLimiting__TrustedProxyNetwork: 172.30.0.0/24
+      FileStorage__RootPath: /var/manji/media
     depends_on:
       migrator:
         condition: service_completed_successfully
@@ -41,7 +42,7 @@ services:
     networks:
       - tunnel
     volumes:
-      - ${MANJI_MEDIA_DIR}:/var/manji/media
+      - ${MANJI_MEDIA_DIR:?Defina MANJI_MEDIA_DIR}:/var/manji/media
 
   cloudflared:
     image: cloudflare/cloudflared:latest
