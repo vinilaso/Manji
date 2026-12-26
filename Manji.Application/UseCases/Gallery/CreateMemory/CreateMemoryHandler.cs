@@ -10,7 +10,6 @@ using Manji.Domain.Entities.Gallery;
 using Manji.Domain.Entities.Music;
 using Manji.Domain.Errors.Files;
 using Manji.Domain.Errors.Gallery;
-using Manji.Domain.Errors.Identity;
 using Manji.Domain.Errors.Music;
 using Manji.Domain.Patterns.Results;
 using MediatR;
@@ -30,9 +29,6 @@ namespace Manji.Application.UseCases.Gallery.CreateMemory
     {
         public async Task<Result<MemoryResponse>> Handle(CreateMemoryCommand request, CancellationToken cancellationToken)
         {
-            if (!userContext.IsAuthenticated)
-                return UserErrors.AuthenticationRequired;
-
             if (request.TrackId is not null && !string.IsNullOrWhiteSpace(request.DeezerTrackId))
                 return MemoryErrors.AmbiguousTrack;
 

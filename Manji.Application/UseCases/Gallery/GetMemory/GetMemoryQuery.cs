@@ -3,5 +3,5 @@ using Manji.Domain.Patterns.Results;
 
 namespace Manji.Application.UseCases.Gallery.GetMemory
 {
-    public sealed record GetMemoryQuery(Guid CollectionId, Guid MemoryId) : IQuery<Result<MemoryResponse>>;
+    public sealed record GetMemoryQuery(Guid CollectionId, Guid MemoryId) : IQuery<Result<MemoryResponse>>, ILoggedUserScopedRequest;
 }

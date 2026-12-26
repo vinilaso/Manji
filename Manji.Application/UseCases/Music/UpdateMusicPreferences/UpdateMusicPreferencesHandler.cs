@@ -2,7 +2,6 @@
 using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Music.Repositories;
 using Manji.Domain.Entities.Music;
-using Manji.Domain.Errors.Identity;
 using Manji.Domain.Patterns.Results;
 using MediatR;
 
@@ -18,9 +17,6 @@ namespace Manji.Application.UseCases.Music.UpdateMusicPreferences
     {
         public async Task<Result<MusicPreferencesResponse>> Handle(UpdateMusicPreferencesCommand request, CancellationToken cancellationToken)
         {
-            if (!userContext.IsAuthenticated)
-                return UserErrors.AuthenticationRequired;
-
             Guid userId = userContext.Id;
             DateTimeOffset now = timeProvider.GetUtcNow();
 

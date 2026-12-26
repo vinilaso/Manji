@@ -3,7 +3,6 @@ using Manji.Application.Abstractions.Identity;
 using Manji.Domain.Abstractions.Files.Repositories;
 using Manji.Domain.Entities.Files;
 using Manji.Domain.Errors.Files;
-using Manji.Domain.Errors.Identity;
 using Manji.Domain.Patterns.Results;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -18,9 +17,6 @@ namespace Manji.Application.UseCases.Files.GetFileContent
     {
         public async Task<Result<FileContent>> Handle(GetFileContentQuery request, CancellationToken cancellationToken)
         {
-            if (!userContext.IsAuthenticated)
-                return UserErrors.AuthenticationRequired;
-
             if (await fileRepository.FindByIdAsync(request.FileId, cancellationToken) is not StoredFile file)
                 return StoredFileErrors.NotFound;
 

@@ -8,5 +8,5 @@ namespace Manji.Application.UseCases.Gallery.CreateMemory
         Guid FileId,
         string? Caption,
         Guid? TrackId,
-        string? DeezerTrackId) : ICommand<Result<MemoryResponse>>;
+        string? DeezerTrackId) : ICommand<Result<MemoryResponse>>, ILoggedUserScopedRequest;
 }

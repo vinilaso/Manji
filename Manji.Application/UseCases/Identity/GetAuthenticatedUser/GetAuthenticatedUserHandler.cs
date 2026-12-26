@@ -11,9 +11,6 @@ namespace Manji.Application.UseCases.Identity.GetAuthenticatedUser
     {
         public async Task<Result<UserResponse>> Handle(GetAuthenticatedUserCommand request, CancellationToken cancellationToken)
         {
-            if (!userContext.IsAuthenticated)
-                return UserErrors.AuthenticationRequired;
-
             if (await userRepository.FindByIdAsync(userContext.Id, cancellationToken) is not User user)
                 return UserErrors.NotFound;
 

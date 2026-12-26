@@ -6,7 +6,7 @@ namespace Manji.Application.UseCases.Music.UpdateMusicPreferences
     public sealed record UpdateMusicPreferencesCommand(
         IReadOnlyList<UpdateMusicPreferencesCommand.ArtistItem> Artists,
         IReadOnlyList<UpdateMusicPreferencesCommand.GenreItem> Genres)
-        : ICommand<Result<MusicPreferencesResponse>>
+        : ICommand<Result<MusicPreferencesResponse>>, ILoggedUserScopedRequest
     {
         public sealed record ArtistItem(string? ExternalId, string Name, string? PictureUrl)
         {

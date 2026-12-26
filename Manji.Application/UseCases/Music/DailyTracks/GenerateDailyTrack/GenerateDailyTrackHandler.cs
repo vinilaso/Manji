@@ -6,7 +6,6 @@ using Manji.Domain.Abstractions.Music.Repositories;
 using Manji.Domain.Abstractions.Music.Services;
 using Manji.Domain.Date;
 using Manji.Domain.Entities.Music;
-using Manji.Domain.Errors.Identity;
 using Manji.Domain.Errors.Music;
 using Manji.Domain.Patterns.Results;
 using MediatR;
@@ -27,9 +26,6 @@ namespace Manji.Application.UseCases.Music.DailyTracks.GenerateDailyTrack
 
         public async Task<Result<DailyTrackResponse>> Handle(GenerateDailyTrackCommand request, CancellationToken cancellationToken)
         {
-            if (!userContext.IsAuthenticated)
-                return UserErrors.AuthenticationRequired;
-
             Guid userId = userContext.Id;
             DateOnly today = AppCalendar.Today(timeProvider);
 

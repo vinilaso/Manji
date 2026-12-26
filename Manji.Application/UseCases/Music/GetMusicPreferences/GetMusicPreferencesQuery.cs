@@ -3,5 +3,5 @@ using Manji.Domain.Patterns.Results;
 
 namespace Manji.Application.UseCases.Music.GetMusicPreferences
 {
-    public sealed record GetMusicPreferencesQuery : IQuery<Result<MusicPreferencesResponse>>;
+    public sealed record GetMusicPreferencesQuery : IQuery<Result<MusicPreferencesResponse>>, ILoggedUserScopedRequest;
 }

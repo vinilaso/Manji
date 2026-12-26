@@ -5,7 +5,6 @@ using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Files.Repositories;
 using Manji.Domain.Entities.Files;
 using Manji.Domain.Errors.Files;
-using Manji.Domain.Errors.Identity;
 using Manji.Domain.Patterns.Results;
 using MediatR;
 
@@ -22,9 +21,6 @@ namespace Manji.Application.UseCases.Files.UploadFile
     {
         public async Task<Result<StoredFileResponse>> Handle(UploadFileCommand request, CancellationToken cancellationToken)
         {
-            if (!userContext.IsAuthenticated)
-                return UserErrors.AuthenticationRequired;
-
             byte[] header = new byte[typeDetector.HeaderLength];
             int read = await request.Content.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken);
 

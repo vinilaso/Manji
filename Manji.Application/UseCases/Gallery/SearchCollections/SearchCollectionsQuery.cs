@@ -5,5 +5,5 @@ using Manji.Domain.Patterns.Results;
 
 namespace Manji.Application.UseCases.Gallery.SearchCollections
 {
-    public sealed record SearchCollectionsQuery(CollectionFilter Filter, PageRequest Page) : IQuery<Result<PagedResult<CollectionThumbnailResponse>>>;
+    public sealed record SearchCollectionsQuery(CollectionFilter Filter, PageRequest Page) : IQuery<Result<PagedResult<CollectionThumbnailResponse>>>, ILoggedUserScopedRequest;
 }

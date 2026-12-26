@@ -1,4 +1,4 @@
 ﻿namespace Manji.Application.Messaging
 {
-    public interface IAdminScopedRequest;
+    internal interface IAdminScopedRequest : ILoggedUserScopedRequest;
 }

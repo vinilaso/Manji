@@ -8,13 +8,10 @@ using MediatR;
 
 namespace Manji.Application.UseCases.Gallery.GetCollection
 {
-    internal sealed class GetCollectionHandler(ICollectionRepository collectionRepository, IUserContext userContext) : IRequestHandler<GetCollectionQuery, Result<CollectionResponse>>
+    internal sealed class GetCollectionHandler(ICollectionRepository collectionRepository) : IRequestHandler<GetCollectionQuery, Result<CollectionResponse>>
     {
         public async Task<Result<CollectionResponse>> Handle(GetCollectionQuery request, CancellationToken cancellationToken)
         {
-            if (!userContext.IsAuthenticated)
-                return UserErrors.AuthenticationRequired;
-
             if (await collectionRepository.FindAndIncludeUserAsync(request.CollectionId, cancellationToken) is not Collection collection)
                 return CollectionErrors.NotFound;
 

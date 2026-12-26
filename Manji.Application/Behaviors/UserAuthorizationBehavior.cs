@@ -15,11 +15,14 @@ namespace Manji.Application.Behaviors
     {
         public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
         {
-            if (request is not IAdminScopedRequest)
+            if (request is not ILoggedUserScopedRequest)
                 return await next(cancellationToken);
 
             if (!userContext.IsAuthenticated)
                 return CreateError(UserErrors.AuthenticationRequired);
+
+            if (request is not IAdminScopedRequest)
+                return await next(cancellationToken);
 
             UserRole? role = await userRepository.FindUserRoleAsync(userContext.Id, cancellationToken);
 
