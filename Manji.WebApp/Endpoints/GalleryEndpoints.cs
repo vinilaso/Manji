@@ -1,6 +1,7 @@
 ﻿using Manji.Application.UseCases.Gallery;
 using Manji.Application.UseCases.Gallery.CreateCollection;
 using Manji.Application.UseCases.Gallery.GetCollection;
+using Manji.Application.UseCases.Gallery.GetMemory;
 using Manji.Application.UseCases.Gallery.SearchCollections;
 using Manji.Application.UseCases.Gallery.UpdateCollection;
 using Manji.Domain.Abstractions.Pagination;
@@ -118,6 +119,22 @@ namespace Manji.WebApp.Endpoints
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.")
                 .ProducesProblemWithDescription(StatusCodes.Status502BadGateway,
                     "O Deezer está indisponível no momento.");
+
+            group
+                .MapGet("collections/{collectionId:guid}/memories/{id:guid}", GetMemory)
+                .WithName(nameof(GetMemory))
+                .WithSummary("Consultar uma memória")
+                .WithDescription(
+                    "Retorna a memória com o ID informado, da coleção informada, com o arquivo e a música vinculada " +
+                    "(artista e álbum). O conteúdo da foto ou do vídeo é lido pelo endereço em file.url.")
+                .ProducesWithDescription<MemoryResponse>(StatusCodes.Status200OK,
+                    "Memória encontrada.")
+                .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
+                    "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
+                .ProducesProblemWithDescription(StatusCodes.Status404NotFound,
+                    "Não existe memória com o ID informado nesta coleção.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
         }
 
         private static async Task<IResult> SearchCollections(
@@ -152,6 +169,14 @@ namespace Manji.WebApp.Endpoints
         {
             UpdateCollectionCommand command = new(id, request.Name, request.Description);
             Result<CollectionResponse> result = await mediator.Send(command, cancellationToken);
+
+            return result.ToHttpResult(onSuccess: TypedResults.Ok);
+        }
+
+        private static async Task<IResult> GetMemory([FromRoute] Guid collectionId, [FromRoute] Guid id, IMediator mediator, CancellationToken cancellationToken)
+        {
+            GetMemoryQuery query = new(collectionId, id);
+            Result<MemoryResponse> result = await mediator.Send(query, cancellationToken);
 
             return result.ToHttpResult(onSuccess: TypedResults.Ok);
         }

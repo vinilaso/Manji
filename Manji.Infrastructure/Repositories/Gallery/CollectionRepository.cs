@@ -25,6 +25,15 @@ namespace Manji.Infrastructure.Repositories.Gallery
             return Set
                 .Where(collection => collection.Id == id)
                 .Include(collection => collection.CreatedBy)
+                .Include(collection => collection.Memories)
+                    .ThenInclude(memory => memory.File)
+                .Include(collection => collection.Memories)
+                    .ThenInclude(memory => memory.Track)
+                        .ThenInclude(track => track!.Artist)
+                .Include(collection => collection.Memories)
+                    .ThenInclude(memory => memory.Track)
+                        .ThenInclude(track => track!.Album)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(cancellationToken);
         }
 

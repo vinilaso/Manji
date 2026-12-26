@@ -16,7 +16,8 @@ namespace Manji.Application.UseCases.Gallery
         string Name,
         string? Description,
         DateTimeOffset CreatedAt,
-        CollectionResponse.CreatedByResponse CreatedBy
+        CollectionResponse.CreatedByResponse CreatedBy,
+        IReadOnlyList<MemoryResponse> Memories
     )
     {
         /// <summary>
@@ -36,7 +37,8 @@ namespace Manji.Application.UseCases.Gallery
                 Name: collection.Name,
                 Description: collection.Description,
                 CreatedAt: collection.CreatedAt,
-                CreatedBy: new(Id: createdBy.Id, Name: createdBy.FullName)
+                CreatedBy: new(Id: createdBy.Id, Name: createdBy.FullName),
+                Memories: [.. collection.Memories.Select(memory => MemoryResponse.From(memory, memory.Track))]
             );
         }
     }
