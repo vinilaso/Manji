@@ -2,9 +2,9 @@ import { signOut } from "/js/session.js";
 
 const LOGIN_PAGE = "/login";
 
-const TAB_CURRENT = "inline-flex min-h-11 items-center border-b-2 border-[#E6E8EA] text-ivory no-underline";
-const TAB_LINK = "inline-flex min-h-11 items-center border-b-2 border-transparent text-dust no-underline transition-colors hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome";
-const TAB_DISABLED = "inline-flex min-h-11 cursor-not-allowed items-center text-ash opacity-50";
+const TAB_CURRENT = "inline-flex shrink-0 min-h-11 items-center border-b-2 border-[#E6E8EA] text-ivory no-underline";
+const TAB_LINK = "inline-flex shrink-0 min-h-11 items-center border-b-2 border-transparent text-dust no-underline transition-colors hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome";
+const TAB_DISABLED = "inline-flex shrink-0 min-h-11 cursor-not-allowed items-center text-ash opacity-50";
 
 const TABS = [
     { key: "home", label: "INÍCIO", href: "/home" },
@@ -20,17 +20,15 @@ const TABS = [
  */
 export function mountAppHeader(container, { current } = {}) {
     container.outerHTML = `
-<header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-5 border-b border-umber bg-ink/95 px-[clamp(20px,5vw,72px)] py-6 backdrop-blur" data-app-header>
-    <div class="flex flex-wrap items-center gap-10">
-        <a href="/home" class="font-display text-[40px] font-medium italic leading-none text-ivory no-underline">Manji</a>
-        <nav aria-label="Principal" class="flex flex-wrap gap-7 font-mono text-[13px] tracking-[0.16em]">
-            ${TABS.map(tab => renderTab(tab, current)).join("\n            ")}
-        </nav>
-    </div>
-    <div class="flex items-center gap-3.5">
-        <a href="/account" class="flex items-center gap-3.5 no-underline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome" aria-label="Minha conta"${current === "account" ? ' aria-current="page"' : ""}>
+<header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-10 gap-y-1 border-b border-umber bg-ink/95 px-[clamp(16px,5vw,72px)] pt-3 backdrop-blur md:flex-nowrap md:py-6" data-app-header>
+    <a href="/home" class="order-1 font-display text-[32px] font-medium italic leading-none text-ivory no-underline md:text-[40px]">Manji</a>
+    <nav aria-label="Principal" class="order-3 -mx-[clamp(16px,5vw,72px)] flex w-[calc(100%+2*clamp(16px,5vw,72px))] gap-6 overflow-x-auto px-[clamp(16px,5vw,72px)] font-mono text-[12px] tracking-[0.14em] whitespace-nowrap [scrollbar-width:none] md:order-2 md:mx-0 md:mr-auto md:w-auto md:gap-7 md:overflow-visible md:px-0 md:text-[13px] md:tracking-[0.16em] [&::-webkit-scrollbar]:hidden">
+        ${TABS.map(tab => renderTab(tab, current)).join("\n        ")}
+    </nav>
+    <div class="order-2 flex shrink-0 items-center gap-2 md:order-3 md:gap-3.5">
+        <a href="/account" class="flex min-h-11 items-center gap-3.5 no-underline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome" aria-label="Minha conta"${current === "account" ? ' aria-current="page"' : ""}>
             <span data-user-avatar aria-hidden="true" class="flex h-9 w-9 items-center justify-center rounded-full bg-ivory text-[13px] font-medium text-ink"></span>
-            <span data-user-name class="text-sm text-linen hover:text-ivory"></span>
+            <span data-user-name class="hidden max-w-[220px] truncate text-sm text-linen hover:text-ivory lg:inline"></span>
         </a>
         <button data-sign-out type="button" class="inline-flex min-h-11 cursor-pointer items-center bg-transparent px-2 text-sm text-dust underline underline-offset-4 hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-wait disabled:opacity-60">Sair</button>
     </div>

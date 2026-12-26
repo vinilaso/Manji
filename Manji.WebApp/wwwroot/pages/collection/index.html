@@ -22,7 +22,7 @@
         <div class="flex min-h-screen flex-col">
             <div data-app-header></div>
 
-            <main class="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-[clamp(20px,5vw,72px)] pt-10 pb-20">
+            <main class="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-[clamp(16px,5vw,72px)] pt-4 pb-16 md:gap-12 md:pt-10 md:pb-20">
                 <a href="/gallery" class="inline-flex min-h-11 items-center gap-2 self-start font-mono text-xs tracking-[0.16em] text-dust no-underline hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome">← GALERIA</a>
 
                 <div class="flex flex-wrap items-end justify-between gap-6" data-collection-header>
@@ -131,30 +131,30 @@
                         <span class="font-mono text-xs tracking-[0.2em] text-ash" data-memories-count></span>
                     </div>
                     <p class="text-[15px] leading-relaxed text-dust" data-memories-empty hidden>Esta coleção ainda não tem memórias. Adicione a primeira foto ou vídeo.</p>
-                    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 p-0" aria-labelledby="memories-title" data-memories></ul>
+                    <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-4" aria-labelledby="memories-title" data-memories></ul>
                 </section>
             </main>
         </div>
     </div>
 
-    <dialog class="m-0 h-dvh max-h-none w-full max-w-none bg-ink/95 p-0 text-ivory backdrop:bg-black/80" aria-label="Memória" data-viewer>
+    <dialog class="m-0 h-dvh max-h-none w-full max-w-none bg-ink p-0 text-ivory backdrop:bg-black/80" aria-label="Memória" data-viewer>
         <div class="flex h-full flex-col">
-            <div class="flex items-center justify-between gap-4 px-[clamp(16px,4vw,48px)] py-4">
+            <div class="flex items-center justify-between gap-4 px-[clamp(16px,4vw,48px)] pt-[max(12px,env(safe-area-inset-top))] pb-3 sm:py-4">
                 <span class="font-mono text-xs tracking-[0.2em] text-ash" data-viewer-counter></span>
                 <button type="button" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146]" data-viewer-close>Fechar</button>
             </div>
 
             <div class="relative flex min-h-0 flex-1 items-center justify-center px-[clamp(8px,4vw,48px)]">
-                <button type="button" class="absolute left-[clamp(4px,2vw,24px)] z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[#5C5146] bg-ink/80 text-ivory transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-chrome disabled:invisible" aria-label="Memória anterior" data-viewer-previous>
+                <button type="button" class="absolute left-[clamp(4px,2vw,24px)] z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#5C5146] bg-ink/70 sm:h-12 sm:w-12 sm:bg-ink/80 text-ivory transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-chrome disabled:invisible" aria-label="Memória anterior" data-viewer-previous>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
                 </button>
                 <div class="flex h-full w-full items-center justify-center" data-viewer-media></div>
-                <button type="button" class="absolute right-[clamp(4px,2vw,24px)] z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[#5C5146] bg-ink/80 text-ivory transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-chrome disabled:invisible" aria-label="Próxima memória" data-viewer-next>
+                <button type="button" class="absolute right-[clamp(4px,2vw,24px)] z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#5C5146] bg-ink/70 sm:h-12 sm:w-12 sm:bg-ink/80 text-ivory transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-chrome disabled:invisible" aria-label="Próxima memória" data-viewer-next>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
                 </button>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 px-[clamp(16px,4vw,48px)] py-5">
+            <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 px-[clamp(16px,4vw,48px)] pt-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:py-5">
                 <p class="min-w-0 flex-[1_1_320px] whitespace-pre-line text-[15px] leading-relaxed text-linen" data-viewer-caption></p>
                 <div class="flex min-w-0 items-center gap-4" data-viewer-track hidden>
                     <img alt="" referrerpolicy="no-referrer" class="h-12 w-12 shrink-0 rounded-xl bg-umber object-cover" data-viewer-cover />

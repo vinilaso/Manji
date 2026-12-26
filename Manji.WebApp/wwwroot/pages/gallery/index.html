@@ -22,7 +22,7 @@
         <div class="flex min-h-screen flex-col">
             <div data-app-header></div>
 
-            <main class="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-[clamp(20px,5vw,72px)] pt-14 pb-20">
+            <main class="mx-auto flex w-full max-w-[1280px] flex-col gap-10 md:gap-12 px-[clamp(16px,5vw,72px)] pt-8 pb-16 md:pt-14 md:pb-20">
                 <div class="flex flex-wrap items-end justify-between gap-6">
                     <div class="flex flex-col gap-3.5">
                         <p class="font-mono text-xs tracking-[0.2em] text-dust">N°04 — GALERIA</p>
@@ -56,23 +56,25 @@
                 </form>
 
                 <form role="search" aria-label="Buscar coleções" class="flex flex-wrap items-end gap-4" novalidate data-search-form>
-                    <div class="flex min-w-[220px] flex-[2_1_280px] flex-col gap-2.5">
+                    <div class="flex min-w-0 flex-[2_1_280px] flex-col gap-2.5">
                         <label for="search-text" class="text-sm text-linen">Nome ou descrição</label>
                         <input id="search-text" name="text" type="search" autocomplete="off" maxlength="255" placeholder="Buscar coleções" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark]" />
                     </div>
-                    <div class="flex flex-[1_1_160px] flex-col gap-2.5">
-                        <label for="search-from" class="text-sm text-linen">Criada a partir de</label>
-                        <input id="search-from" name="from" type="date" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark]" />
-                    </div>
-                    <div class="flex flex-[1_1_160px] flex-col gap-2.5">
-                        <label for="search-to" class="text-sm text-linen">Até</label>
-                        <input id="search-to" name="to" type="date" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark]" />
+                    <div class="grid min-w-0 flex-[2_1_320px] grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:gap-4">
+                        <div class="flex min-w-0 flex-col gap-2.5">
+                            <label for="search-from" class="text-sm text-linen">Criada de</label>
+                            <input id="search-from" name="from" type="date" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-4 md:px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark]" />
+                        </div>
+                        <div class="flex min-w-0 flex-col gap-2.5">
+                            <label for="search-to" class="text-sm text-linen">Até</label>
+                            <input id="search-to" name="to" type="date" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-4 md:px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark]" />
+                        </div>
                     </div>
                     <div class="flex flex-[1_1_180px] flex-col gap-2.5">
                         <label for="search-order" class="text-sm text-linen">Ordem</label>
                         <select id="search-order" name="order" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark] cursor-pointer">
-                            <option value="Descending">Mais recentes primeiro</option>
-                            <option value="Ascending">Mais antigas primeiro</option>
+                            <option value="Descending">Mais recentes</option>
+                            <option value="Ascending">Mais antigas</option>
                         </select>
                     </div>
                     <button type="submit" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146] min-h-[52px]">Buscar</button>
@@ -86,7 +88,7 @@
                     </div>
 
                     <p class="text-[15px] leading-relaxed text-dust data-[tone=error]:text-alert" role="status" data-results-status>Buscando coleções…</p>
-                    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-6 p-0" aria-labelledby="results-title" data-results></ul>
+                    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4 md:gap-6 p-0" aria-labelledby="results-title" data-results></ul>
 
                     <nav aria-label="Páginas" class="flex flex-wrap items-center justify-center gap-5" data-pagination hidden>
                         <button type="button" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146]" data-previous-page>Anterior</button>

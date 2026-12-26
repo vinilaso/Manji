@@ -16,6 +16,7 @@ const SEARCH_LIMIT = 10;
 const SAMPLE_VOLUME = 0.6;
 const MAX_CAPTION_LENGTH = 1000;
 const MEGABYTE = 1024 * 1024;
+const SWIPE_MIN_DISTANCE = 50;
 
 const FILE_RULES = {
     Photo: { maxBytes: 20 * MEGABYTE, types: ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"], extensions: ["jpg", "jpeg", "png", "webp", "heic", "heif"] },
@@ -25,8 +26,8 @@ const FILE_RULES = {
 const DATE_FORMAT = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 
 const OUTLINE_BUTTON_CLASSES = "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-4 text-sm text-ivory transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146]";
-const TILE_CLASSES = "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-[20px] border border-umber bg-relic p-0 text-left transition-colors hover:border-[#5C5146] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome";
-const BADGE_CLASSES = "absolute flex items-center gap-1.5 rounded-full bg-ink/85 px-2.5 py-1 font-mono text-[11px] tracking-[0.08em] text-ivory";
+const TILE_CLASSES = "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-[14px] sm:rounded-[20px] border border-umber bg-relic p-0 text-left transition-colors hover:border-[#5C5146] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome";
+const BADGE_CLASSES = "absolute flex items-center gap-1.5 rounded-full bg-ink/85 px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] text-ivory sm:px-2.5 sm:py-1 sm:text-[11px] sm:tracking-[0.08em]";
 
 const collectionId = new URLSearchParams(location.search).get("id");
 
@@ -97,6 +98,7 @@ let filePreviewUrl = null;
 let searchTimer = null;
 let searchSequence = 0;
 let sample = null;
+let touchStart = null;
 
 mountAppHeader(document.querySelector("[data-app-header]"), { current: "gallery" });
 
@@ -124,6 +126,8 @@ elements.viewerNext.addEventListener("click", () => showMemoryAt(viewerIndex + 1
 elements.viewerPlay.addEventListener("click", resumeMusic);
 elements.viewer.addEventListener("close", onViewerClosed);
 elements.viewer.addEventListener("keydown", onViewerKeyDown);
+elements.viewerMedia.addEventListener("touchstart", onViewerTouchStart, { passive: true });
+elements.viewerMedia.addEventListener("touchend", onViewerTouchEnd, { passive: true });
 
 initialize();
 
@@ -273,7 +277,7 @@ function createMemoryTile(memory, index) {
         video.playsInline = true;
         video.className = "pointer-events-none h-full w-full object-cover";
         video.setAttribute("aria-hidden", "true");
-        button.append(video, createBadge("top-3 right-3", "VÍDEO"));
+        button.append(video, createBadge("top-2 right-2 sm:top-3 sm:right-3", "VÍDEO"));
     } else {
         const image = document.createElement("img");
         image.src = memory.file.url;
@@ -285,7 +289,7 @@ function createMemoryTile(memory, index) {
     }
 
     if (memory.track)
-        button.append(createBadge("bottom-3 left-3 max-w-[calc(100%-24px)]", `♪ ${memory.track.title}`));
+        button.append(createBadge("bottom-2 left-2 max-w-[calc(100%-16px)] sm:bottom-3 sm:left-3 sm:max-w-[calc(100%-24px)]", `♪ ${memory.track.title}`));
 
     item.append(button);
     return item;
@@ -442,6 +446,28 @@ function onViewerKeyDown(event) {
         event.preventDefault();
         showMemoryAt(viewerIndex + 1);
     }
+}
+
+/* Swipe left or right on the photo or video to change memory. */
+function onViewerTouchStart(event) {
+    const touch = event.changedTouches[0];
+    touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+}
+
+function onViewerTouchEnd(event) {
+    const touch = event.changedTouches[0];
+
+    if (!touchStart || !touch)
+        return;
+
+    const deltaX = touch.clientX - touchStart.x;
+    const deltaY = touch.clientY - touchStart.y;
+    touchStart = null;
+
+    if (Math.abs(deltaX) < SWIPE_MIN_DISTANCE || Math.abs(deltaX) < Math.abs(deltaY) * 1.5)
+        return;
+
+    showMemoryAt(viewerIndex + (deltaX < 0 ? 1 : -1));
 }
 
 function setMemoryInUrl(memoryId) {
