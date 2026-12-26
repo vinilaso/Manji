@@ -1,11 +1,14 @@
 ﻿using Manji.Application.UseCases.Gallery;
 using Manji.Application.UseCases.Gallery.CreateCollection;
 using Manji.Application.UseCases.Gallery.GetCollection;
+using Manji.Application.UseCases.Gallery.SearchCollections;
 using Manji.Application.UseCases.Gallery.UpdateCollection;
+using Manji.Domain.Abstractions.Pagination;
 using Manji.Domain.Patterns.Results;
 using Manji.WebApp.Endpoints.Abstractions;
 using Manji.WebApp.Extensions;
 using Manji.WebApp.Models.Gallery;
+using Manji.WebApp.Models.Pagination;
 using Manji.WebApp.OpenApi;
 using Manji.WebApp.OpenApi.Extensions;
 using MediatR;
@@ -20,6 +23,24 @@ namespace Manji.WebApp.Endpoints
             RouteGroupBuilder group = builder.MapGroup("gallery")
                 .RequireAuthorization()
                 .WithTags(ApiTags.Gallery);
+
+            group
+                .MapGet("collections", SearchCollections)
+                .WithName(nameof(SearchCollections))
+                .WithSummary("Buscar coleções")
+                .WithDescription(
+                    "Lista as coleções da galeria, paginadas, com as miniaturas das até 4 fotos mais recentes de cada uma. " +
+                    "Filtros opcionais: text procura no nome e na descrição; from e to (yyyy-MM-dd, no fuso de São Paulo) " +
+                    "limitam o dia de criação, com os dois dias incluídos; order define a ordem pela data de criação " +
+                    "(Ascending ou Descending, padrão Descending). page começa em 1, e pageSize vai de 1 a 100 (padrão 20).")
+                .ProducesWithDescription<PagedResult<CollectionThumbnailResponse>>(StatusCodes.Status200OK,
+                    "Página de coleções. Vem com a lista vazia quando nenhuma coleção atende aos filtros.")
+                .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
+                    "Parâmetro inválido: data fora do formato yyyy-MM-dd ou ordem diferente de Ascending e Descending.")
+                .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
+                    "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
 
             group
                 .MapPost("collections", CreateCollection)
@@ -97,6 +118,18 @@ namespace Manji.WebApp.Endpoints
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.")
                 .ProducesProblemWithDescription(StatusCodes.Status502BadGateway,
                     "O Deezer está indisponível no momento.");
+        }
+
+        private static async Task<IResult> SearchCollections(
+            [AsParameters] CollectionFilterParameters filter,
+            [AsParameters] PaginationParameters pagination,
+            IMediator mediator,
+            CancellationToken cancellationToken)
+        {
+            SearchCollectionsQuery query = new(filter.ToFilter(), pagination.ToPageRequest());
+            Result<PagedResult<CollectionThumbnailResponse>> result = await mediator.Send(query, cancellationToken);
+
+            return result.ToHttpResult(onSuccess: TypedResults.Ok);
         }
 
         private static async Task<IResult> CreateCollection([FromBody]CollectionRequest request, IMediator mediator, CancellationToken cancellationToken)

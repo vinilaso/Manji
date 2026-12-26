@@ -4,5 +4,6 @@
     {
         string AccessRequestPage(string token);
         string ResetPasswordPage(string token);
+        string FilePath(Guid id);
     }
 }

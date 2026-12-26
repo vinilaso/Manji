@@ -21,6 +21,11 @@ namespace Manji.WebApp.Links
             return link.Uri.AbsoluteUri;
         }
 
+        public string FilePath(Guid id)
+        {
+            return new Uri(publicUrl, $"/files/{id}").AbsoluteUri;
+        }
+
         public string ResetPasswordPage(string token)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(token);

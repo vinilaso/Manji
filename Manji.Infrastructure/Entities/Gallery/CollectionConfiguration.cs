@@ -1,5 +1,6 @@
 ﻿using Manji.Domain.Entities.Gallery;
 using Manji.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Manji.Infrastructure.Entities.Gallery
@@ -32,6 +33,14 @@ namespace Manji.Infrastructure.Entities.Gallery
             builder.HasOne(collection => collection.CreatedBy)
                 .WithMany()
                 .HasForeignKey(collection => collection.CreatedById);
+
+            builder.HasMany(collection => collection.Memories)
+                .WithOne(memory => memory.Collection)
+                .HasForeignKey(memory => memory.CollectionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Navigation(collection => collection.Memories)
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
 
             builder.HasIndex(collection => collection.Name)
                 .IsUnique();

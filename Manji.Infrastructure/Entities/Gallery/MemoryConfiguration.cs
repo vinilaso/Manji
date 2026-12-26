@@ -26,11 +26,6 @@ namespace Manji.Infrastructure.Entities.Gallery
                 .ValueGeneratedNever()
                 .IsRequired();
 
-            builder.HasOne(memory => memory.Collection)
-                .WithMany()
-                .HasForeignKey(memory => memory.CollectionId)
-                .OnDelete(DeleteBehavior.Cascade);
-
             builder.HasOne(memory => memory.File)
                 .WithOne()
                 .HasForeignKey<Memory>(memory => memory.FileId)

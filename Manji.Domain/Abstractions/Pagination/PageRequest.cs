@@ -3,7 +3,7 @@
     public sealed record PageRequest
     {
         public const int DefaultPageSize = 20;
-        public const int MaxPageSize = 10;
+        public const int MaxPageSize = 100;
 
         public int Page { get; }
         public int PageSize { get; }
