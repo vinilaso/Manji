@@ -32,6 +32,8 @@ internal static class PageRouteExtensions
         app.MapPage(PageRoutes.RequestAccess, "request-access");
         app.MapPage(PageRoutes.Access, "access");
         app.MapPage(PageRoutes.Login, "login");
+        app.MapPage(PageRoutes.ForgotPassword, "forgot-password");
+        app.MapPage(PageRoutes.ResetPassword, "reset-password");
         app.MapPage(PageRoutes.UserHome, "home");
         app.MapPage(PageRoutes.Account, "account");
         app.MapPage(PageRoutes.Preferences, "preferences");

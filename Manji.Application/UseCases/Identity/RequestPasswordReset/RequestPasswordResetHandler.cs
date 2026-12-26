@@ -51,7 +51,7 @@ namespace Manji.Application.UseCases.Identity.RequestPasswordReset
 
             ResetPasswordMailVariables variables = new(
                 Name: user.FullName,
-                Link: linkGenerator.ResetPasswordPage(token)
+                Link: linkGenerator.ResetPasswordPage(user.Email ?? email, token)
             );
 
             MailMessage message = new MailMessageBuilder()

@@ -42,6 +42,39 @@ namespace Manji.Infrastructure.Services.Identity
             return token;
         }
 
+        public async Task<Result> ResetPasswordAsync(string email, string token, string newPassword, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
+                return UserErrors.InvalidPasswordResetToken;
+
+            if (await userManager.FindByEmailAsync(email.Trim()) is not User user)
+                return UserErrors.InvalidPasswordResetToken;
+
+            IdentityResult result = await userManager.ResetPasswordAsync(user, token, newPassword);
+
+            if (!result.Succeeded)
+                return ToResetPasswordError(result.Errors.First());
+
+            await userManager.ResetAccessFailedCountAsync(user);
+            await userManager.SetLockoutEndDateAsync(user, null);
+
+            return Result.Success();
+        }
+
+        private static Error ToResetPasswordError(IdentityError error)
+        {
+            return error.Code switch
+            {
+                nameof(IdentityErrorDescriber.InvalidToken) => UserErrors.InvalidPasswordResetToken,
+                nameof(IdentityErrorDescriber.PasswordTooShort) => Error.Validation(error.Code, "A senha precisa ter ao menos 6 caracteres."),
+                nameof(IdentityErrorDescriber.PasswordRequiresUpper) => Error.Validation(error.Code, "A senha precisa ter ao menos uma letra maiúscula."),
+                nameof(IdentityErrorDescriber.PasswordRequiresLower) => Error.Validation(error.Code, "A senha precisa ter ao menos uma letra minúscula."),
+                nameof(IdentityErrorDescriber.PasswordRequiresDigit) => Error.Validation(error.Code, "A senha precisa ter ao menos um número."),
+                nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric) => Error.Validation(error.Code, "A senha precisa ter ao menos um símbolo."),
+                _ => Error.Validation(error.Code, error.Description)
+            };
+        }
+
         public async Task<Result<Guid>> RegisterUserAsync(string email, string name, string password, CancellationToken cancellationToken = default)
         {
             User user = User.Create(name, email, DateTime.UtcNow);

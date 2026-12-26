@@ -26,13 +26,14 @@ namespace Manji.WebApp.Links
             return $"/files/{id}";
         }
 
-        public string ResetPasswordPage(string token)
+        public string ResetPasswordPage(string email, string token)
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(email);
             ArgumentException.ThrowIfNullOrWhiteSpace(token);
 
             UriBuilder link = new(new Uri(publicUrl, PageRoutes.ResetPassword))
             {
-                Fragment = token
+                Fragment = $"email={Uri.EscapeDataString(email)}&token={Uri.EscapeDataString(token)}"
             };
 
             return link.Uri.AbsoluteUri;

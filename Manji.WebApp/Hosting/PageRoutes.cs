@@ -11,6 +11,7 @@ internal static class PageRoutes
     internal const string Preferences = "/preferences";
     internal const string Gallery = "/gallery";
     internal const string Collection = "/collection";
+    internal const string ForgotPassword = "/forgot-password";
     internal const string ResetPassword = "/reset-password";
     internal const string Admin = "/admin";
 }

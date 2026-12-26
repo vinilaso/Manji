@@ -5,6 +5,7 @@ using Manji.Application.UseCases.Identity.CompleteAccessRequest;
 using Manji.Application.UseCases.Identity.GetAuthenticatedUser;
 using Manji.Application.UseCases.Identity.GetRequestAccessStatus;
 using Manji.Application.UseCases.Identity.RequestAccess;
+using Manji.Application.UseCases.Identity.ResetPassword;
 using Manji.Domain.Patterns.Results;
 using Manji.WebApp.Authentication;
 using Manji.WebApp.Endpoints.Abstractions;
@@ -94,6 +95,25 @@ namespace Manji.WebApp.Endpoints
                     "Pedido recebido. Se houver uma conta com o e-mail, o link de redefinição é enviado a ele.")
                 .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
                     "Dados inválidos: e-mail ausente, mal formatado ou longo demais.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
+                .MapPost("reset-password", ResetPassword)
+                .WithName(nameof(ResetPassword))
+                .RequireRateLimiting(RateLimitPolicies.Expensive)
+                .WithSummary("Redefinir a senha")
+                .WithDescription(
+                    "Troca a senha da conta usando o e-mail e o token do link enviado por POST /identity/reset-password/request. " +
+                    "O token vale por 1 hora e só pode ser usado uma vez: depois da troca, ele e os outros links pendentes deixam de valer. " +
+                    "A nova senha precisa ter ao menos 6 caracteres, com letra maiúscula, letra minúscula, número e símbolo. " +
+                    "A troca também desbloqueia a conta, se ela estava bloqueada por excesso de tentativas de login. " +
+                    "Não é preciso estar autenticado. Este endpoint aceita 5 tentativas seguidas e depois 1 por minuto.")
+                .ProducesWithDescription(StatusCodes.Status204NoContent,
+                    "Senha trocada. O usuário já pode entrar com a nova senha.")
+                .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
+                    "Dados inválidos, senha fora das regras, ou link inválido, expirado ou já usado " +
+                    "(type User.InvalidPasswordResetToken). Por segurança, e-mail sem conta recebe a mesma resposta de link inválido.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
 
@@ -199,6 +219,12 @@ namespace Manji.WebApp.Endpoints
         {
             Result<UserResponse> result = await mediator.Send(new GetAuthenticatedUserCommand(), cancellationToken);
             return result.ToHttpResult(TypedResults.Ok);
+        }
+
+        private static async Task<IResult> ResetPassword([FromBody] ResetPasswordRequest request, IMediator mediator, CancellationToken cancellationToken)
+        {
+            Result result = await mediator.Send(request.ToCommand(), cancellationToken);
+            return result.ToHttpResult(onSuccess: () => TypedResults.NoContent());
         }
 
         private static async Task<NoContent> RequestPasswordReset([FromBody] RequestPasswordResetRequest request, IMediator mediator, CancellationToken cancellationToken)

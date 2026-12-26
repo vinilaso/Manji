@@ -11,12 +11,17 @@ namespace Manji.Domain.Errors.Identity
 
         public static readonly Error NotFoundByEmail = Error.NotFound(
             "User.NotFoundByEmail",
-            "Não foi encontrado um usuário com o ID informado."
+            "Não foi encontrado um usuário com o e-mail informado."
         );
 
         public static readonly Error PasswordResetFailure = Error.Failure(
             "User.PasswordResetFailure",
             "Ocorreu um erro ao gerar o token de redefinição de senha."
+        );
+
+        public static readonly Error InvalidPasswordResetToken = Error.Validation(
+            "User.InvalidPasswordResetToken",
+            "O link de redefinição de senha é inválido, expirou ou já foi usado. Peça um novo link."
         );
 
         public static readonly Error AuthenticationRequired = Error.Unauthorized(

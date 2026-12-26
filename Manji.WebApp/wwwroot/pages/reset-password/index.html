@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#120F0D" />
+    <meta name="robots" content="noindex" />
+    <title>Nova senha · Manji</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="m-0 min-h-screen bg-ink font-sans text-ivory antialiased">
+    <div class="flex min-h-screen flex-col lg:flex-row">
+
+        <div class="bg-relic relative overflow-hidden lg:min-h-screen lg:flex-[1.27] 2xl:flex-1 min-h-[220px]" aria-hidden="true" data-art-panel></div>
+
+        <main class="flex min-w-0 flex-1 flex-col justify-between gap-12 border-umber px-7 py-10 sm:px-[clamp(28px,6vw,104px)] lg:border-l">
+            <div class="flex items-center justify-between gap-6">
+                <p class="font-mono text-xs tracking-[0.2em] text-dust">REDEFINIR SENHA</p>
+                <a href="/" class="font-mono text-xs tracking-[0.18em] text-dust underline-offset-4 hover:text-ivory hover:underline focus-visible:underline">MANJI</a>
+            </div>
+
+            <div class="flex max-w-[440px] flex-col gap-7" aria-live="polite">
+                <h1 class="font-display text-[clamp(56px,7vw,88px)] font-medium italic leading-[0.9] tracking-[-0.02em] text-ivory">Nova senha</h1>
+                <div class="bg-chrome h-[3px] w-[72px] rounded-sm"></div>
+
+                <section data-view="invalid" class="flex flex-col gap-4" hidden>
+                    <p class="font-display text-[26px] leading-[1.3] text-linen">Link inválido.</p>
+                    <p class="text-sm leading-relaxed text-dust">Este link está incompleto, expirou ou já foi usado. Os links de redefinição valem por 1 hora e só podem ser usados uma vez.</p>
+                    <a href="/forgot-password" class="inline-flex w-fit items-center gap-3 font-mono text-xs tracking-[0.18em] text-ivory underline-offset-4 hover:underline focus-visible:underline">PEDIR UM NOVO LINK <span aria-hidden="true">→</span></a>
+                </section>
+
+                <section data-view="form" class="flex flex-col gap-7" hidden>
+                    <p class="text-sm leading-relaxed text-dust">Crie uma nova senha para <span class="text-linen" data-email></span>.</p>
+
+                    <form novalidate class="flex flex-col gap-5" data-reset-form>
+                        <input type="email" name="username" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true" data-username />
+                        <div class="flex flex-col gap-2">
+                            <label for="password" class="font-mono text-xs tracking-[0.18em] text-dust">NOVA SENHA</label>
+                            <input id="password" name="password" type="password" autocomplete="new-password" required maxlength="128" class="w-full rounded-sm border border-umber bg-soot px-4 py-3 text-base text-ivory outline-none transition-colors placeholder:text-ash focus:border-linen disabled:opacity-60 aria-[invalid=true]:border-alert" />
+                            <p id="password-error" data-error-for="password" class="text-sm text-alert" hidden></p>
+                        </div>
+                        <ul class="flex flex-col gap-1" aria-label="Regras da senha" data-password-rules>
+                            <li class="flex items-center gap-2 text-sm text-ash data-[met=true]:text-linen" data-rule="length" data-met="false"><span aria-hidden="true" data-rule-marker>○</span>Ao menos 6 caracteres</li>
+                            <li class="flex items-center gap-2 text-sm text-ash data-[met=true]:text-linen" data-rule="upper" data-met="false"><span aria-hidden="true" data-rule-marker>○</span>Uma letra maiúscula</li>
+                            <li class="flex items-center gap-2 text-sm text-ash data-[met=true]:text-linen" data-rule="lower" data-met="false"><span aria-hidden="true" data-rule-marker>○</span>Uma letra minúscula</li>
+                            <li class="flex items-center gap-2 text-sm text-ash data-[met=true]:text-linen" data-rule="digit" data-met="false"><span aria-hidden="true" data-rule-marker>○</span>Um número</li>
+                            <li class="flex items-center gap-2 text-sm text-ash data-[met=true]:text-linen" data-rule="symbol" data-met="false"><span aria-hidden="true" data-rule-marker>○</span>Um símbolo</li>
+                        </ul>
+                        <div class="flex flex-col gap-2">
+                            <label for="passwordConfirmation" class="font-mono text-xs tracking-[0.18em] text-dust">CONFIRME A SENHA</label>
+                            <input id="passwordConfirmation" name="passwordConfirmation" type="password" autocomplete="new-password" required maxlength="128" class="w-full rounded-sm border border-umber bg-soot px-4 py-3 text-base text-ivory outline-none transition-colors placeholder:text-ash focus:border-linen disabled:opacity-60 aria-[invalid=true]:border-alert" />
+                            <p id="passwordConfirmation-error" data-error-for="passwordConfirmation" class="text-sm text-alert" hidden></p>
+                        </div>
+                        <p role="alert" data-form-error class="text-sm text-alert" hidden></p>
+                        <button type="submit" class="inline-flex w-fit items-center justify-center rounded-sm bg-ivory px-6 py-3 font-mono text-xs tracking-[0.18em] text-ink transition-colors hover:bg-linen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-linen disabled:cursor-wait disabled:opacity-60" data-busy-label="SALVANDO…">SALVAR NOVA SENHA</button>
+                    </form>
+                </section>
+
+                <section data-view="completed" class="flex flex-col gap-4" tabindex="-1" hidden>
+                    <p class="font-display text-[26px] leading-[1.3] text-linen">Senha alterada.</p>
+                    <p class="text-sm leading-relaxed text-dust">Agora você já pode entrar com seu e-mail e a nova senha.</p>
+                    <a href="/login" class="inline-flex w-fit items-center gap-3 font-mono text-xs tracking-[0.18em] text-ivory underline-offset-4 hover:underline focus-visible:underline">ENTRAR <span aria-hidden="true">→</span></a>
+                </section>
+
+            </div>
+
+            <footer class="font-mono text-xs tracking-[0.12em] text-ash">
+                <span>USO PRIVADO · ACESSO POR CONVITE</span>
+            </footer>
+        </main>
+    </div>
+    <script type="module" src="/pages/reset-password/reset-password.js"></script>
+</body>
+</html>
