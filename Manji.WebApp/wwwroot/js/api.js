@@ -45,6 +45,54 @@ export function putJson(url, body) {
 }
 
 /**
+ * Sends body as JSON with POST and returns the Location header of the response (the address of the created resource).
+ * Throws ApiError when the request fails.
+ */
+export async function postJsonForLocation(url, body) {
+    const { response } = await sendRequestWithResponse(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+    });
+
+    return response.headers.get("Location");
+}
+
+/**
+ * Sends formData as multipart/form-data with POST and returns the JSON response, or null when there is none.
+ * onProgress receives the fraction already sent (0 to 1). Throws ApiError when the request fails.
+ */
+export function postForm(url, formData, { onProgress = null } = {}) {
+    return new Promise((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open("POST", url);
+        request.setRequestHeader("Accept", "application/json");
+
+        if (onProgress) {
+            request.upload.addEventListener("progress", event => {
+                if (event.lengthComputable)
+                    onProgress(event.loaded / event.total);
+            });
+        }
+
+        request.addEventListener("load", () => {
+            const response = { status: request.status, headers: { get: name => request.getResponseHeader(name) } };
+            const payload = parseJson(request.getResponseHeader("Content-Type"), request.responseText);
+
+            if (request.status >= 200 && request.status < 300)
+                resolve(payload);
+            else
+                reject(createApiError(response, payload));
+        });
+
+        request.addEventListener("error", () => reject(new ApiError(0, NETWORK_ERROR_MESSAGE)));
+        request.addEventListener("abort", () => reject(new ApiError(0, "O envio foi cancelado.")));
+
+        request.send(formData);
+    });
+}
+
+/**
  * Sends a GET and returns the JSON response, or null when there is none.
  * Throws ApiError when the request fails.
  */
@@ -56,6 +104,11 @@ export function getJson(url) {
 }
 
 async function sendRequest(url, options) {
+    const { payload } = await sendRequestWithResponse(url, options);
+    return payload;
+}
+
+async function sendRequestWithResponse(url, options) {
     let response;
 
     try {
@@ -67,9 +120,20 @@ async function sendRequest(url, options) {
     const payload = await readJson(response);
 
     if (response.ok)
-        return payload;
+        return { response, payload };
 
     throw createApiError(response, payload);
+}
+
+function parseJson(contentType, text) {
+    if (!(contentType ?? "").includes("json") || !text)
+        return null;
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        return null;
+    }
 }
 
 async function readJson(response) {

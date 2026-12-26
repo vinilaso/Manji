@@ -26,6 +26,7 @@ namespace Manji.Application.UseCases.Music.DailyTracks
     /// </summary>
     /// <param name="Id">ID da música no Manji.</param>
     /// <param name="Title">Título da música.</param>
+    /// <param name="ExternalId">ID da música no Deezer. Vazio para músicas cadastradas à mão.</param>
     /// <param name="Url">Link da música no Deezer.</param>
     /// <param name="DurationInSeconds">Duração da música, em segundos.</param>
     /// <param name="PreviewUrl">URL da prévia de 30 segundos, em MP3, servida pelo Deezer.</param>
@@ -34,6 +35,7 @@ namespace Manji.Application.UseCases.Music.DailyTracks
     public sealed record TrackResponse(
         Guid Id,
         string Title,
+        string? ExternalId,
         string? Url,
         int? DurationInSeconds,
         string? PreviewUrl,
@@ -48,6 +50,7 @@ namespace Manji.Application.UseCases.Music.DailyTracks
             return new TrackResponse(
                 Id: track.Id,
                 Title: track.Title,
+                ExternalId: track.ExternalId,
                 Url: track.Url,
                 DurationInSeconds: track.DurationInSeconds,
                 PreviewUrl: track.PreviewUrl,

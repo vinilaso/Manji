@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#120F0D" />
+    <meta name="robots" content="noindex" />
+    <title>Coleção · Manji</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="m-0 min-h-screen bg-ink font-sans text-ivory antialiased" aria-busy="true">
+    <div class="flex min-h-screen flex-col items-center justify-center gap-4 px-7 text-center" data-load-error hidden>
+        <p class="font-display text-[26px] leading-[1.3] text-linen" data-load-error-title>Não foi possível carregar o Manji.</p>
+        <p class="text-sm leading-relaxed text-dust" data-load-error-message></p>
+        <button type="button" class="inline-flex w-fit cursor-pointer items-center justify-center rounded-sm bg-ivory px-6 py-3 font-mono text-xs tracking-[0.18em] text-ink transition-colors hover:bg-linen" data-retry>TENTAR NOVAMENTE</button>
+    </div>
+
+    <div data-page hidden>
+        <div class="flex min-h-screen flex-col">
+            <div data-app-header></div>
+
+            <main class="mx-auto flex w-full max-w-[1280px] flex-col gap-12 px-[clamp(20px,5vw,72px)] pt-10 pb-20">
+                <a href="/gallery" class="inline-flex min-h-11 items-center gap-2 self-start font-mono text-xs tracking-[0.16em] text-dust no-underline hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome">← GALERIA</a>
+
+                <div class="flex flex-wrap items-end justify-between gap-6" data-collection-header>
+                    <div class="flex min-w-0 flex-col gap-3.5">
+                        <p class="font-mono text-xs tracking-[0.2em] text-dust" data-collection-meta></p>
+                        <h1 class="font-display text-[clamp(40px,6vw,72px)] font-medium leading-[0.95] break-words text-ivory" data-collection-name></h1>
+                        <p class="max-w-[720px] whitespace-pre-line text-[15px] leading-relaxed text-dust" data-collection-description hidden></p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button type="button" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146]" aria-expanded="false" aria-controls="edit-collection" data-toggle-edit>Editar coleção</button>
+                        <button type="button" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full bg-ivory px-5 text-sm font-medium text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome" aria-expanded="false" aria-controls="add-memory" data-toggle-memory>Adicionar memória</button>
+                    </div>
+                </div>
+
+                <form id="edit-collection" class="flex min-w-0 flex-col gap-6 rounded-[28px] border border-umber bg-soot p-[clamp(20px,3vw,32px)] max-w-[760px]" novalidate data-edit-form hidden>
+                    <h2 class="font-mono text-xs font-medium tracking-[0.2em] text-linen">EDITAR COLEÇÃO</h2>
+
+                    <div class="flex flex-col gap-2.5">
+                        <label for="edit-name" class="text-sm text-linen">Nome</label>
+                        <input id="edit-name" name="name" type="text" autocomplete="off" maxlength="255" required class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark]" />
+                        <p id="edit-name-error" class="font-mono text-xs tracking-[0.08em] text-alert" data-error-for="name" hidden></p>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5">
+                        <label for="edit-description" class="text-sm text-linen">Descrição <span class="text-ash">(opcional)</span></label>
+                        <textarea id="edit-description" name="description" maxlength="2000" rows="3" class="min-h-[112px] w-full min-w-0 resize-y rounded-[20px] border border-[#5C5146] bg-[#14110E] px-5 py-3.5 text-base leading-relaxed text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert"></textarea>
+                        <p id="edit-description-error" class="font-mono text-xs tracking-[0.08em] text-alert" data-error-for="description" hidden></p>
+                    </div>
+
+                    <p class="font-mono text-xs tracking-[0.08em] text-alert" role="alert" data-form-error hidden></p>
+
+                    <div class="flex flex-wrap items-center justify-end gap-4">
+                        <button type="button" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146]" data-cancel-edit>Cancelar</button>
+                        <button type="submit" class="inline-flex min-h-[52px] cursor-pointer items-center gap-3.5 rounded-full bg-ivory px-[26px] text-base font-medium text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ivory" data-busy-label="Salvando…">Salvar <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg></button>
+                    </div>
+                </form>
+
+                <form id="add-memory" class="flex min-w-0 flex-col gap-6 rounded-[28px] border border-umber bg-soot p-[clamp(20px,3vw,32px)]" novalidate data-memory-form hidden>
+                    <h2 class="font-mono text-xs font-medium tracking-[0.2em] text-linen">NOVA MEMÓRIA</h2>
+
+                    <div class="flex flex-wrap items-start gap-8">
+                        <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5">
+                            <span class="text-sm text-linen" id="memory-file-label">Foto ou vídeo</span>
+                            <label class="relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-[20px] border border-dashed border-[#5C5146] bg-[#14110E] text-center transition-colors hover:border-ivory has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-chrome has-[[aria-invalid=true]]:border-alert">
+                                <input name="fileId" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,video/webm,.mov" aria-labelledby="memory-file-label" aria-describedby="memory-file-hint" class="sr-only" data-file-input />
+                                <span class="flex flex-col items-center gap-2 px-6" data-file-placeholder>
+                                    <span class="font-display text-[26px] leading-[1.2] text-linen">Escolher arquivo</span>
+                                    <span id="memory-file-hint" class="text-sm leading-relaxed text-dust">JPEG, PNG, WebP ou HEIC até 20 MB. MP4, MOV ou WebM até 95 MB.</span>
+                                </span>
+                                <img alt="" class="absolute inset-0 h-full w-full object-contain" data-file-preview-image hidden />
+                                <video muted playsinline loop class="absolute inset-0 h-full w-full object-contain" data-file-preview-video hidden></video>
+                            </label>
+                            <p class="font-mono text-xs tracking-[0.08em] text-dust" data-file-name></p>
+                            <p id="memory-file-error" class="font-mono text-xs tracking-[0.08em] text-alert" data-error-for="fileId" hidden></p>
+                            <div class="flex items-center gap-3" data-upload-progress hidden>
+                                <progress max="1" value="0" class="h-1.5 flex-1 overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-umber [&::-webkit-progress-value]:bg-ivory [&::-moz-progress-bar]:bg-ivory" aria-label="Envio do arquivo" data-upload-bar></progress>
+                                <span class="w-12 text-right font-mono text-xs text-dust" data-upload-percent></span>
+                            </div>
+                        </div>
+
+                        <div class="flex min-w-0 flex-[1_1_360px] flex-col gap-7">
+                            <div class="flex flex-col gap-2.5">
+                                <div class="flex items-baseline justify-between gap-3">
+                                    <label for="memory-caption" class="text-sm text-linen">Legenda <span class="text-ash">(opcional)</span></label>
+                                    <span class="font-mono text-[11px] tracking-[0.1em] text-ash" data-caption-count></span>
+                                </div>
+                                <textarea id="memory-caption" name="caption" maxlength="1000" rows="3" class="min-h-[112px] w-full min-w-0 resize-y rounded-[20px] border border-[#5C5146] bg-[#14110E] px-5 py-3.5 text-base leading-relaxed text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert" data-caption></textarea>
+                                <p id="memory-caption-error" class="font-mono text-xs tracking-[0.08em] text-alert" data-error-for="caption" hidden></p>
+                            </div>
+
+                            <div class="flex flex-col gap-2.5">
+                                <label for="track-search" class="text-sm text-linen">Música <span class="text-ash">(opcional)</span></label>
+                                <input type="hidden" name="deezerTrackId" data-track-id />
+
+                                <div class="flex items-center gap-4 rounded-[20px] border border-umber bg-[#14110E] p-3" data-selected-track hidden>
+                                    <img alt="" referrerpolicy="no-referrer" class="h-14 w-14 shrink-0 rounded-xl bg-umber object-cover" data-selected-cover />
+                                    <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                                        <span class="truncate text-[15px] text-ivory" data-selected-title></span>
+                                        <span class="truncate text-sm text-dust" data-selected-artist></span>
+                                    </span>
+                                    <button type="button" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146]" data-remove-track>Remover</button>
+                                </div>
+
+                                <div class="flex flex-col gap-2.5" data-track-search-area>
+                                    <input id="track-search" type="search" autocomplete="off" spellcheck="false" maxlength="255" placeholder="Buscar música no Deezer" aria-describedby="track-status" aria-controls="track-results" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark]" data-track-search />
+                                    <p id="track-status" class="font-mono text-xs tracking-[0.08em] text-dust data-[tone=error]:text-alert" role="status" data-track-status></p>
+                                    <ul id="track-results" class="m-0 flex max-h-[360px] list-none flex-col overflow-y-auto p-0" aria-label="Músicas encontradas" data-track-results hidden></ul>
+                                </div>
+                                <p id="memory-track-error" class="font-mono text-xs tracking-[0.08em] text-alert" data-error-for="deezerTrackId" hidden></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="font-mono text-xs tracking-[0.08em] text-alert" role="alert" data-form-error hidden></p>
+
+                    <div class="flex flex-wrap items-center justify-end gap-4">
+                        <p class="text-sm text-linen" role="status" data-memory-status></p>
+                        <button type="button" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146]" data-cancel-memory>Cancelar</button>
+                        <button type="submit" class="inline-flex min-h-[52px] cursor-pointer items-center gap-3.5 rounded-full bg-ivory px-[26px] text-base font-medium text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ivory" data-busy-label="Salvando…">Salvar memória <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg></button>
+                    </div>
+                </form>
+
+                <section aria-labelledby="memories-title" class="flex flex-col gap-6">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 id="memories-title" class="font-mono text-xs font-medium tracking-[0.2em] text-linen">MEMÓRIAS</h2>
+                        <span class="font-mono text-xs tracking-[0.2em] text-ash" data-memories-count></span>
+                    </div>
+                    <p class="text-[15px] leading-relaxed text-dust" data-memories-empty hidden>Esta coleção ainda não tem memórias. Adicione a primeira foto ou vídeo.</p>
+                    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 p-0" aria-labelledby="memories-title" data-memories></ul>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <dialog class="m-0 h-dvh max-h-none w-full max-w-none bg-ink/95 p-0 text-ivory backdrop:bg-black/80" aria-label="Memória" data-viewer>
+        <div class="flex h-full flex-col">
+            <div class="flex items-center justify-between gap-4 px-[clamp(16px,4vw,48px)] py-4">
+                <span class="font-mono text-xs tracking-[0.2em] text-ash" data-viewer-counter></span>
+                <button type="button" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146]" data-viewer-close>Fechar</button>
+            </div>
+
+            <div class="relative flex min-h-0 flex-1 items-center justify-center px-[clamp(8px,4vw,48px)]">
+                <button type="button" class="absolute left-[clamp(4px,2vw,24px)] z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[#5C5146] bg-ink/80 text-ivory transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-chrome disabled:invisible" aria-label="Memória anterior" data-viewer-previous>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                </button>
+                <div class="flex h-full w-full items-center justify-center" data-viewer-media></div>
+                <button type="button" class="absolute right-[clamp(4px,2vw,24px)] z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[#5C5146] bg-ink/80 text-ivory transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-chrome disabled:invisible" aria-label="Próxima memória" data-viewer-next>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 px-[clamp(16px,4vw,48px)] py-5">
+                <p class="min-w-0 flex-[1_1_320px] whitespace-pre-line text-[15px] leading-relaxed text-linen" data-viewer-caption></p>
+                <div class="flex min-w-0 items-center gap-4" data-viewer-track hidden>
+                    <img alt="" referrerpolicy="no-referrer" class="h-12 w-12 shrink-0 rounded-xl bg-umber object-cover" data-viewer-cover />
+                    <span class="flex min-w-0 flex-col gap-0.5">
+                        <span class="truncate text-[15px] text-ivory" data-viewer-title></span>
+                        <span class="truncate text-sm text-dust" data-viewer-artist></span>
+                        <span class="font-mono text-[11px] tracking-[0.1em] text-alert" data-viewer-track-status hidden></span>
+                    </span>
+                    <button type="button" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146]" data-viewer-play hidden>Tocar música</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <script type="module" src="/pages/collection/collection.js"></script>
+</body>
+</html>

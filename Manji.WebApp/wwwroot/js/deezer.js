@@ -64,6 +64,34 @@ function toGenre(genre) {
     };
 }
 
+function toTrack(track) {
+    return {
+        externalId: String(track.id),
+        title: track.title,
+        artistName: track.artist?.name ?? "",
+        albumTitle: track.album?.title || null,
+        coverUrl: track.album?.cover_medium || null,
+        previewUrl: track.preview || null,
+        durationInSeconds: track.duration || null,
+    };
+}
+
+export async function searchTracks(query, limit) {
+    const response = await requestJsonp("/search/track", { q: query, limit });
+
+    return (response?.data ?? [])
+        .filter(track => track.id && track.title)
+        .map(toTrack);
+}
+
+/**
+ * Returns the track with a fresh preview address. The preview addresses of Deezer expire after some hours.
+ */
+export async function getTrack(externalId) {
+    const response = await requestJsonp(`/track/${encodeURIComponent(externalId)}`);
+    return toTrack(response);
+}
+
 export async function searchArtists(query, limit) {
     const response = await requestJsonp("/search/artist", { q: query, limit });
 

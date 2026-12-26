@@ -23,7 +23,7 @@ namespace Manji.WebApp.Links
 
         public string FilePath(Guid id)
         {
-            return new Uri(publicUrl, $"/files/{id}").AbsoluteUri;
+            return $"/files/{id}";
         }
 
         public string ResetPasswordPage(string token)
