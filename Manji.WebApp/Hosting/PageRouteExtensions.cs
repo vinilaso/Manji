@@ -39,6 +39,8 @@ internal static class PageRouteExtensions
         app.MapPage(PageRoutes.Preferences, "preferences");
         app.MapPage(PageRoutes.Gallery, "gallery");
         app.MapPage(PageRoutes.Collection, "collection");
+        app.MapPage(PageRoutes.MyGroups, "my-groups");
+        app.MapPage(PageRoutes.Group, "group");
         app.MapPage(PageRoutes.Admin, "admin-access-requests");
 
         return app;

@@ -7,6 +7,8 @@
         public string? Description { get; init; }
         public string CreatedBy { get; init; } = string.Empty;
         public DateTimeOffset CreatedAt { get; init; }
+        public Guid? GroupId { get; init; }
+        public string? GroupName { get; init; }
         public int MemoryCount { get; init; }
 
         /// <summary>

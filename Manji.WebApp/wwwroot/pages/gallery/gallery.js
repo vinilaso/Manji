@@ -1,11 +1,14 @@
-import { getJson, postJsonForLocation } from "/js/api.js";
+import { getJson, postJsonForLocation, putJson } from "/js/api.js";
 import { mountAppHeader, renderAppHeader } from "/js/app-header.js";
 import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showFieldError } from "/js/forms.js";
+import { fillGroupSelect, getMyGroups } from "/js/groups.js";
 import { getAuthenticatedUser } from "/js/session.js";
 
 const LOGIN_PAGE = "/login";
 const COLLECTION_PAGE = "/collection";
 const COLLECTIONS_ENDPOINT = "/gallery/collections";
+const UNGROUPED_ENDPOINT = "/gallery/collections/ungrouped";
+const MY_GROUPS_PAGE = "/my-groups";
 const PAGE_SIZE = 12;
 const DEFAULT_ORDER = "Descending";
 
@@ -26,7 +29,15 @@ const elements = {
     previousPage: document.querySelector("[data-previous-page]"),
     nextPage: document.querySelector("[data-next-page]"),
     pageLabel: document.querySelector("[data-page-label]"),
+    createGroup: document.querySelector("[data-create-group]"),
+    noGroups: document.querySelector("[data-no-groups]"),
+    searchGroup: document.querySelector("[data-search-group]"),
+    ungrouped: document.querySelector("[data-ungrouped]"),
+    ungroupedList: document.querySelector("[data-ungrouped-list]"),
+    ungroupedCount: document.querySelector("[data-ungrouped-count]"),
 };
+
+let myGroups = [];
 
 let currentPage = 1;
 let searchSequence = 0;
@@ -58,8 +69,10 @@ async function initialize() {
         }
 
         renderAppHeader(user);
+        await loadGroups();
         applyFiltersFromUrl();
         loadCollections(currentPage);
+        loadUngrouped();
     } catch (error) {
         document.querySelector("[data-load-error-message]").textContent = error.message;
         document.body.removeAttribute("aria-busy");
@@ -72,6 +85,7 @@ function applyFiltersFromUrl() {
     const form = elements.searchForm;
 
     field(form, "text").value = params.get("text") ?? "";
+    fillGroupSelect(elements.searchGroup, myGroups, { emptyLabel: "Todos os grupos", selected: params.get("groupId") ?? "" });
     field(form, "from").value = params.get("from") ?? "";
     field(form, "to").value = params.get("to") ?? "";
     field(form, "order").value = params.get("order") === "Ascending" ? "Ascending" : DEFAULT_ORDER;
@@ -85,12 +99,16 @@ function readFilters() {
     const filters = new URLSearchParams();
 
     const text = field(form, "text").value.trim();
+    const groupId = field(form, "groupId").value;
     const from = field(form, "from").value;
     const to = field(form, "to").value;
     const order = field(form, "order").value;
 
     if (text)
         filters.set("text", text);
+
+    if (groupId)
+        filters.set("groupId", groupId);
 
     if (from)
         filters.set("from", from);
@@ -144,7 +162,7 @@ async function loadCollections(page) {
         }
 
         currentPage = result.page;
-        renderResults(result, filters.has("text") || filters.has("from") || filters.has("to"));
+        renderResults(result, filters.has("text") || filters.has("groupId") || filters.has("from") || filters.has("to"));
     } catch (error) {
         if (sequence !== searchSequence)
             return;
@@ -233,7 +251,7 @@ function thumbnailSpan(count, index) {
 function formatMeta(collection) {
     const memories = collection.memoryCount === 1 ? "1 MEMÓRIA" : `${collection.memoryCount} MEMÓRIAS`;
     const date = DATE_FORMAT.format(new Date(collection.createdAt)).replace(/\./g, "").toUpperCase();
-    const parts = [memories, date];
+    const parts = [collection.groupName ? collection.groupName.toUpperCase() : "SEM GRUPO", memories, date];
 
     if (collection.createdBy)
         parts.push(`POR ${collection.createdBy.toUpperCase()}`);
@@ -246,7 +264,10 @@ function toggleCreateForm(open) {
     elements.toggleCreate.setAttribute("aria-expanded", String(open));
 
     if (open) {
-        field(elements.createForm, "name").focus();
+        fillGroupSelect(elements.createGroup, myGroups, { emptyLabel: "Escolha um grupo", selected: field(elements.searchForm, "groupId").value });
+        elements.noGroups.hidden = myGroups.length > 0;
+        elements.createGroup.disabled = myGroups.length === 0;
+        field(elements.createForm, myGroups.length === 0 ? "name" : (elements.createGroup.value ? "name" : "groupId")).focus();
     } else {
         elements.createForm.reset();
         clearErrors(elements.createForm);
@@ -259,11 +280,17 @@ async function createCollection(event) {
     const form = elements.createForm;
     clearErrors(form);
 
+    const groupId = field(form, "groupId").value;
     const name = field(form, "name").value.trim();
     const description = field(form, "description").value.trim();
 
-    if (!name) {
+    if (!groupId)
+        showFieldError(form, "groupId", myGroups.length === 0 ? "Crie um grupo antes de criar coleções." : "Escolha o grupo da coleção.");
+
+    if (!name)
         showFieldError(form, "name", "Informe o nome da coleção.");
+
+    if (!groupId || !name) {
         focusFirstInvalid(form);
         return;
     }
@@ -271,7 +298,7 @@ async function createCollection(event) {
     setBusy(form, true);
 
     try {
-        const address = await postJsonForLocation(COLLECTIONS_ENDPOINT, { name, description: description || null });
+        const address = await postJsonForLocation(COLLECTIONS_ENDPOINT, { groupId, name, description: description || null });
         const id = address?.split("/").filter(Boolean).pop();
 
         location.assign(id ? `${COLLECTION_PAGE}?id=${encodeURIComponent(id)}` : location.pathname);
@@ -280,10 +307,121 @@ async function createCollection(event) {
 
         if (error.status === 409)
             showFieldError(form, "name", error.message);
+        else if (error.status === 404)
+            showFieldError(form, "groupId", error.message);
         else
             showApiError(form, error);
 
         focusFirstInvalid(form);
+    }
+}
+
+/* Groups */
+
+async function loadGroups() {
+    try {
+        myGroups = await getMyGroups();
+    } catch {
+        myGroups = [];
+    }
+}
+
+/* Collections created before the groups */
+
+async function loadUngrouped() {
+    let collections;
+
+    try {
+        collections = await getJson(UNGROUPED_ENDPOINT);
+    } catch {
+        elements.ungrouped.hidden = true;
+        return;
+    }
+
+    renderUngrouped(collections);
+}
+
+function renderUngrouped(collections) {
+    elements.ungrouped.hidden = collections.length === 0;
+    elements.ungroupedCount.textContent = collections.length === 1 ? "1 COLEÇÃO" : `${collections.length} COLEÇÕES`;
+    elements.ungroupedList.replaceChildren(...collections.map(createUngroupedItem));
+}
+
+function createUngroupedItem(collection) {
+    const item = document.createElement("li");
+    item.className = "flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-umber py-3.5";
+
+    const text = document.createElement("span");
+    text.className = "flex min-w-[200px] flex-1 flex-col gap-0.5";
+
+    const link = document.createElement("a");
+    link.href = `${COLLECTION_PAGE}?id=${encodeURIComponent(collection.id)}`;
+    link.className = "truncate text-[15px] text-ivory underline-offset-4 hover:underline";
+    link.textContent = collection.name;
+
+    const memories = collection.memoryCount === 1 ? "1 MEMÓRIA" : `${collection.memoryCount} MEMÓRIAS`;
+    text.append(link, createText("span", "font-mono text-[11px] tracking-[0.16em] text-ash", [memories, `POR ${collection.createdBy.toUpperCase()}`].join(" · ")));
+    item.append(text);
+
+    const status = createText("p", "basis-full text-sm text-alert", "");
+    status.setAttribute("role", "status");
+    status.hidden = true;
+
+    if (myGroups.length === 0) {
+        const hint = document.createElement("a");
+        hint.href = MY_GROUPS_PAGE;
+        hint.className = "text-sm text-linen underline underline-offset-4 hover:text-ivory";
+        hint.textContent = "Crie um grupo para associar";
+        item.append(hint);
+        return item;
+    }
+
+    const controls = document.createElement("span");
+    controls.className = "flex flex-wrap items-center gap-2";
+
+    const select = document.createElement("select");
+    select.className = "min-h-11 min-w-[180px] cursor-pointer rounded-full border border-[#5C5146] bg-[#14110E] px-4 text-sm text-ivory [color-scheme:dark] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50";
+    select.setAttribute("aria-label", `Grupo para ${collection.name}`);
+    fillGroupSelect(select, myGroups, { emptyLabel: "Escolha um grupo" });
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full bg-ivory px-4 text-sm font-medium text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50";
+    button.textContent = "Associar";
+    button.addEventListener("click", () => assignToGroup(collection, select, button, status, item));
+
+    controls.append(select, button);
+    item.append(controls, status);
+    return item;
+}
+
+async function assignToGroup(collection, select, button, status, item) {
+    status.hidden = true;
+
+    if (!select.value) {
+        status.textContent = "Escolha um grupo.";
+        status.hidden = false;
+        select.focus();
+        return;
+    }
+
+    select.disabled = true;
+    button.disabled = true;
+
+    try {
+        await putJson(`${COLLECTIONS_ENDPOINT}/${encodeURIComponent(collection.id)}/group`, { groupId: select.value });
+
+        item.remove();
+        const remaining = elements.ungroupedList.childElementCount;
+        elements.ungrouped.hidden = remaining === 0;
+        elements.ungroupedCount.textContent = remaining === 1 ? "1 COLEÇÃO" : `${remaining} COLEÇÕES`;
+
+        loadCollections(currentPage);
+    } catch (error) {
+        select.disabled = false;
+        button.disabled = false;
+        status.textContent = error.message;
+        status.hidden = false;
     }
 }
 

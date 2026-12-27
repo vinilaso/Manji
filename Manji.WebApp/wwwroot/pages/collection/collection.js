@@ -2,6 +2,7 @@ import { getJson, postForm, postJson, putJson } from "/js/api.js";
 import { mountAppHeader, renderAppHeader } from "/js/app-header.js";
 import { searchTracks } from "/js/deezer.js";
 import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showFieldError, showFormError } from "/js/forms.js";
+import { fillGroupSelect, getMyGroups } from "/js/groups.js";
 import { MemoryPlayer } from "/js/memory-player.js";
 import { getAuthenticatedUser } from "/js/session.js";
 
@@ -83,6 +84,7 @@ const elements = {
     viewerTrackStatus: document.querySelector("[data-viewer-track-status]"),
     viewerPlay: document.querySelector("[data-viewer-play]"),
     viewerEdit: document.querySelector("[data-viewer-edit]"),
+    editGroup: document.querySelector("[data-edit-group]"),
     memoryFormTitle: document.querySelector("[data-memory-form-title]"),
     memorySubmit: document.querySelector("[data-memory-submit]"),
     fileSection: document.querySelector("[data-file-section]"),
@@ -204,7 +206,10 @@ function renderCollection() {
     elements.description.textContent = collection.description ?? "";
     elements.description.hidden = !collection.description;
 
-    const parts = ["COLEÇÃO", DATE_FORMAT.format(new Date(collection.createdAt)).toUpperCase()];
+    const parts = [
+        collection.group ? `GRUPO ${collection.group.name.toUpperCase()}` : "SEM GRUPO",
+        DATE_FORMAT.format(new Date(collection.createdAt)).toUpperCase(),
+    ];
 
     if (collection.createdBy?.name)
         parts.push(`POR ${collection.createdBy.name.toUpperCase()}`);
@@ -212,7 +217,7 @@ function renderCollection() {
     elements.meta.textContent = parts.join(" · ");
 }
 
-function toggleEditForm(open) {
+async function toggleEditForm(open) {
     const form = elements.editForm;
     form.hidden = !open;
     elements.toggleEdit.setAttribute("aria-expanded", String(open));
@@ -224,6 +229,26 @@ function toggleEditForm(open) {
     field(form, "name").value = collection.name;
     field(form, "description").value = collection.description ?? "";
     field(form, "name").focus();
+
+    await fillEditGroups();
+}
+
+async function fillEditGroups() {
+    let groups = [];
+
+    try {
+        groups = await getMyGroups();
+    } catch {
+        // Without the list, the collection stays in its current group.
+    }
+
+    const current = collection.group;
+    const options = current && !groups.some(group => group.id === current.id) ? [current, ...groups] : groups;
+
+    fillGroupSelect(elements.editGroup, options, {
+        emptyLabel: current ? null : "Sem grupo",
+        selected: current?.id ?? "",
+    });
 }
 
 async function updateCollection(event) {
@@ -234,6 +259,7 @@ async function updateCollection(event) {
 
     const name = field(form, "name").value.trim();
     const description = field(form, "description").value.trim();
+    const groupId = field(form, "groupId").value;
 
     if (!name) {
         showFieldError(form, "name", "Informe o nome da coleção.");
@@ -245,12 +271,8 @@ async function updateCollection(event) {
 
     try {
         const updated = await putJson(`${COLLECTIONS_ENDPOINT}/${encodeURIComponent(collectionId)}`, { name, description: description || null });
-
         collection = { ...collection, name: updated.name, description: updated.description };
         renderCollection();
-        setBusy(form, false);
-        toggleEditForm(false);
-        elements.toggleEdit.focus();
     } catch (error) {
         setBusy(form, false);
 
@@ -260,7 +282,25 @@ async function updateCollection(event) {
             showApiError(form, error);
 
         focusFirstInvalid(form);
+        return;
     }
+
+    if (groupId && groupId !== collection.group?.id) {
+        try {
+            const moved = await putJson(`${COLLECTIONS_ENDPOINT}/${encodeURIComponent(collectionId)}/group`, { groupId });
+            collection = { ...collection, group: moved.group };
+            renderCollection();
+        } catch (error) {
+            setBusy(form, false);
+            showFieldError(form, "groupId", error.message);
+            focusFirstInvalid(form);
+            return;
+        }
+    }
+
+    setBusy(form, false);
+    toggleEditForm(false);
+    elements.toggleEdit.focus();
 }
 
 /* Memories grid */

@@ -16,13 +16,17 @@ namespace Manji.Domain.Entities.Gallery
         public Guid CreatedById { get; private set; }
         public User? CreatedBy { get; private set; }
 
+        public Guid? GroupId { get; private set; }
+        public Group? Group { get; private set; }
+
         public IReadOnlyCollection<Memory> Memories => _memories.AsReadOnly();
+        public bool HasGroup => GroupId.HasValue;
 
         private Collection()
         {
         }
 
-        public static Result<Collection> Create(string name, string? description, Guid createdById, DateTimeOffset now)
+        public static Result<Collection> Create(string name, string? description, Guid groupId, Guid createdById, DateTimeOffset now)
         {
             if (string.IsNullOrWhiteSpace(name))
                 return CollectionErrors.NameRequired;
@@ -32,6 +36,7 @@ namespace Manji.Domain.Entities.Gallery
                 Id = Guid.NewGuid(),
                 Name = name.Trim(),
                 Description = description?.Trim(),
+                GroupId = groupId,
                 CreatedById = createdById,
                 CreatedAt = now
             };
@@ -45,6 +50,27 @@ namespace Manji.Domain.Entities.Gallery
             Name = name.Trim();
             Description = description?.Trim();
 
+            return Result.Success();
+        }
+
+        public Result AssignToGroup(Guid groupId)
+        {
+            if (HasGroup)
+                return CollectionErrors.AlreadyInGroup;
+
+            GroupId = groupId;
+            return Result.Success();
+        }
+
+        public Result MoveToGroup(Guid groupId)
+        {
+            if (!HasGroup)
+                return CollectionErrors.NotInGroup;
+
+            if (GroupId == groupId)
+                return CollectionErrors.SameGroup;
+
+            GroupId = groupId;
             return Result.Success();
         }
     }

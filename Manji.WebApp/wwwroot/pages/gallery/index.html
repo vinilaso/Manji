@@ -36,6 +36,13 @@
                     <h2 class="font-mono text-xs font-medium tracking-[0.2em] text-linen">NOVA COLEÇÃO</h2>
 
                     <div class="flex flex-col gap-2.5">
+                        <label for="collection-group" class="text-sm text-linen">Grupo</label>
+                        <select id="collection-group" name="groupId" required class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark] cursor-pointer" data-create-group></select>
+                        <p id="collection-group-error" class="font-mono text-xs tracking-[0.08em] text-alert" data-error-for="groupId" hidden></p>
+                        <p class="text-sm leading-relaxed text-dust" data-no-groups hidden>Você ainda não participa de nenhum grupo. <a href="/my-groups" class="text-linen underline underline-offset-4 hover:text-ivory">Crie um grupo</a> para poder criar coleções.</p>
+                    </div>
+
+                    <div class="flex flex-col gap-2.5">
                         <label for="collection-name" class="text-sm text-linen">Nome</label>
                         <input id="collection-name" name="name" type="text" autocomplete="off" maxlength="255" required placeholder="Ex.: Viagem para Ouro Preto" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark]" />
                         <p id="collection-name-error" class="font-mono text-xs tracking-[0.08em] text-alert" data-error-for="name" hidden></p>
@@ -71,6 +78,12 @@
                         </div>
                     </div>
                     <div class="flex flex-[1_1_180px] flex-col gap-2.5">
+                        <label for="search-group" class="text-sm text-linen">Grupo</label>
+                        <select id="search-group" name="groupId" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark] cursor-pointer" data-search-group>
+                            <option value="">Todos os grupos</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-[1_1_180px] flex-col gap-2.5">
                         <label for="search-order" class="text-sm text-linen">Ordem</label>
                         <select id="search-order" name="order" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark] cursor-pointer">
                             <option value="Descending">Mais recentes</option>
@@ -80,6 +93,15 @@
                     <button type="submit" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#5C5146] min-h-[52px]">Buscar</button>
                     <p id="search-to-error" class="font-mono text-xs tracking-[0.08em] text-alert basis-full" data-error-for="to" hidden></p>
                 </form>
+
+                <section aria-labelledby="ungrouped-title" class="flex flex-col gap-4 rounded-[28px] border border-dashed border-[#5C5146] p-[clamp(20px,3vw,32px)]" data-ungrouped hidden>
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 id="ungrouped-title" class="font-mono text-xs font-medium tracking-[0.2em] text-linen">COLEÇÕES SEM GRUPO</h2>
+                        <span class="font-mono text-xs tracking-[0.2em] text-ash" data-ungrouped-count></span>
+                    </div>
+                    <p class="max-w-[720px] text-sm leading-relaxed text-dust" data-ungrouped-hint>Estas coleções foram criadas antes dos grupos e só aparecem para quem as criou e para o administrador. Escolha um grupo para cada uma, e os membros dele passam a vê-la.</p>
+                    <ul class="m-0 flex list-none flex-col p-0" aria-labelledby="ungrouped-title" data-ungrouped-list></ul>
+                </section>
 
                 <section aria-labelledby="results-title" class="flex flex-col gap-6">
                     <div class="flex items-center justify-between gap-3">

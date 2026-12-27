@@ -3,6 +3,6 @@ using Manji.Domain.Patterns.Results;
 
 namespace Manji.Application.UseCases.Gallery.CreateCollection
 {
-    public sealed record CreateCollectionCommand(string Name, string? Description) 
+    public sealed record CreateCollectionCommand(Guid GroupId, string Name, string? Description)
         : ICommand<Result<Guid>>, ILoggedUserScopedRequest;
 }

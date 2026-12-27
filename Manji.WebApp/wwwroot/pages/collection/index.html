@@ -52,6 +52,13 @@
                         <p id="edit-description-error" class="font-mono text-xs tracking-[0.08em] text-alert" data-error-for="description" hidden></p>
                     </div>
 
+                    <div class="flex flex-col gap-2.5">
+                        <label for="edit-group" class="text-sm text-linen">Grupo</label>
+                        <select id="edit-group" name="groupId" class="min-h-[52px] w-full min-w-0 rounded-full border border-[#5C5146] bg-[#14110E] px-5 text-base text-ivory placeholder:text-ash focus-visible:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:opacity-50 aria-[invalid=true]:border-alert [color-scheme:dark] cursor-pointer" data-edit-group></select>
+                        <p class="text-sm leading-relaxed text-dust">Os membros do grupo escolhido passam a ver a coleção, e os do grupo anterior deixam de vê-la.</p>
+                        <p id="edit-group-error" class="font-mono text-xs tracking-[0.08em] text-alert" data-error-for="groupId" hidden></p>
+                    </div>
+
                     <p class="font-mono text-xs tracking-[0.08em] text-alert" role="alert" data-form-error hidden></p>
 
                     <div class="flex flex-wrap items-center justify-end gap-4">

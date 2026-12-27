@@ -9,6 +9,7 @@ const TAB_DISABLED = "inline-flex shrink-0 min-h-11 cursor-not-allowed items-cen
 const TABS = [
     { key: "home", label: "INÍCIO", href: "/home" },
     { key: "gallery", label: "GALERIA", href: "/gallery" },
+    { key: "groups", label: "GRUPOS", href: "/my-groups" },
     { key: "preferences", label: "PREFERÊNCIAS", href: "/preferences" },
     { key: "admin", label: "ADMIN", href: "/admin", adminOnly: true },
 ];

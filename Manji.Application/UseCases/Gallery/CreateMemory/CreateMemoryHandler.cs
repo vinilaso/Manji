@@ -1,4 +1,5 @@
 ﻿using Manji.Application.Abstractions.Identity;
+using Manji.Application.Services.Gallery;
 using Manji.Application.Services.Music;
 using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Files.Repositories;
@@ -18,6 +19,7 @@ namespace Manji.Application.UseCases.Gallery.CreateMemory
 {
     internal sealed class CreateMemoryHandler(
         IUserContext userContext,
+        ICollectionAccess collectionAccess,
         ICollectionRepository collectionRepository,
         IStoredFileRepository fileRepository,
         ITrackRepository trackRepository,
@@ -32,8 +34,12 @@ namespace Manji.Application.UseCases.Gallery.CreateMemory
             if (request.TrackId is not null && !string.IsNullOrWhiteSpace(request.DeezerTrackId))
                 return MemoryErrors.AmbiguousTrack;
 
-            if (!await collectionRepository.ExistsAsync(request.CollectionId, cancellationToken))
+            if (await collectionRepository.FindByIdAsync(request.CollectionId, cancellationToken) is not Collection collection
+                || !await collectionAccess.CanViewAsync(collection, cancellationToken))
                 return CollectionErrors.NotFound;
+
+            if (!await collectionAccess.CanEditAsync(collection, cancellationToken))
+                return CollectionErrors.EditNotAllowed;
 
             if (await fileRepository.FindByIdAsync(request.FileId, cancellationToken) is not StoredFile file)
                 return StoredFileErrors.NotFound;

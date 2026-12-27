@@ -134,6 +134,10 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasColumnType("nvarchar(2000)")
                         .HasColumnName("DESCRIPTION");
 
+                    b.Property<Guid?>("GroupId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("GROUP_ID");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -144,7 +148,7 @@ namespace Manji.Infrastructure.Database.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("GroupId", "Name")
                         .IsUnique();
 
                     b.ToTable("GALLERY_COLLECTIONS", (string)null);
@@ -241,6 +245,64 @@ namespace Manji.Infrastructure.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("IDENTITY_ACCESS_REQUESTS", (string)null);
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Identity.Group", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("CREATED_AT");
+
+                    b.Property<Guid>("CreatedById")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CREATED_BY_ID");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("DESCRIPTION");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("NAME");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.ToTable("IDENTITY_GROUPS", (string)null);
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Identity.GroupMember", b =>
+                {
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("GROUP_ID");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("USER_ID");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("JOINED_AT");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("ROLE");
+
+                    b.HasKey("GroupId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("IDENTITY_GROUP_MEMBERS", (string)null);
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Identity.User", b =>
@@ -833,13 +895,20 @@ namespace Manji.Infrastructure.Database.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Manji.Domain.Entities.Identity.Group", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("Group");
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Gallery.Memory", b =>
                 {
                     b.HasOne("Manji.Domain.Entities.Gallery.Collection", "Collection")
-                        .WithMany()
+                        .WithMany("Memories")
                         .HasForeignKey("CollectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -868,6 +937,34 @@ namespace Manji.Infrastructure.Database.Migrations
                     b.Navigation("File");
 
                     b.Navigation("Track");
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Identity.Group", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Identity.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Identity.GroupMember", b =>
+                {
+                    b.HasOne("Manji.Domain.Entities.Identity.Group", null)
+                        .WithMany("Members")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Manji.Domain.Entities.Identity.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Music.Album", b =>
@@ -1034,6 +1131,16 @@ namespace Manji.Infrastructure.Database.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Gallery.Collection", b =>
+                {
+                    b.Navigation("Memories");
+                });
+
+            modelBuilder.Entity("Manji.Domain.Entities.Identity.Group", b =>
+                {
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("Manji.Domain.Entities.Music.MusicPreferences", b =>

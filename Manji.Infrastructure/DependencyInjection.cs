@@ -142,6 +142,7 @@ namespace Manji.Infrastructure
         {
             services.AddScoped<IAccessRequestRepository, AccessRequestRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IGroupRepository, GroupRepository>();
 
             services.AddScoped<IArtistRepository, ArtistRepository>();
             services.AddScoped<IGenreRepository, GenreRepository>();

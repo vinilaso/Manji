@@ -1,4 +1,5 @@
 ﻿using Manji.Application.Abstractions.Identity;
+using Manji.Application.Services.Gallery;
 using Manji.Application.Services.Music;
 using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Gallery.Repositories;
@@ -15,6 +16,8 @@ namespace Manji.Application.UseCases.Gallery.UpdateMemory
 {
     internal sealed class UpdateMemoryHandler(
         IUserContext userContext,
+        ICollectionAccess collectionAccess,
+        ICollectionRepository collectionRepository,
         IMemoryRepository memoryRepository, 
         ITrackRepository trackRepository,
         IMusicCatalog musicCatalog,
@@ -25,6 +28,13 @@ namespace Manji.Application.UseCases.Gallery.UpdateMemory
         {
             if (request.TrackId is not null && !string.IsNullOrWhiteSpace(request.DeezerTrackId))
                 return MemoryErrors.AmbiguousTrack;
+
+            if (await collectionRepository.FindByIdAsync(request.CollectionId, cancellationToken) is not Collection collection
+                || !await collectionAccess.CanViewAsync(collection, cancellationToken))
+                return MemoryErrors.NotFound;
+
+            if (!await collectionAccess.CanEditAsync(collection, cancellationToken))
+                return CollectionErrors.EditNotAllowed;
 
             if (await memoryRepository.FindWithDetailsAsync(request.CollectionId, request.MemoryId, cancellationToken) is not Memory memory)
                 return MemoryErrors.NotFound;

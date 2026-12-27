@@ -34,6 +34,12 @@ namespace Manji.Infrastructure.Entities.Gallery
                 .WithMany()
                 .HasForeignKey(collection => collection.CreatedById);
 
+            builder.HasOne(collection => collection.Group)
+                .WithMany()
+                .HasForeignKey(collection => collection.GroupId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasMany(collection => collection.Memories)
                 .WithOne(memory => memory.Collection)
                 .HasForeignKey(memory => memory.CollectionId)
@@ -42,8 +48,9 @@ namespace Manji.Infrastructure.Entities.Gallery
             builder.Navigation(collection => collection.Memories)
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-            builder.HasIndex(collection => collection.Name)
-                .IsUnique();
+            builder.HasIndex(collection => new { collection.GroupId, collection.Name })
+                .IsUnique()
+                .HasFilter(null);
         }
     }
 }

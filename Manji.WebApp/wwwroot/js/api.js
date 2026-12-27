@@ -93,6 +93,17 @@ export function postForm(url, formData, { onProgress = null } = {}) {
 }
 
 /**
+ * Sends a DELETE and returns the JSON response, or null when there is none.
+ * Throws ApiError when the request fails.
+ */
+export function deleteJson(url) {
+    return sendRequest(url, {
+        method: "DELETE",
+        headers: { Accept: "application/json" },
+    });
+}
+
+/**
  * Sends a GET and returns the JSON response, or null when there is none.
  * Throws ApiError when the request fails.
  */
