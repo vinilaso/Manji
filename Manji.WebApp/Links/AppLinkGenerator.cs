@@ -26,6 +26,16 @@ namespace Manji.WebApp.Links
             return $"/files/{id}";
         }
 
+        public string GroupPage(Guid id)
+        {
+            UriBuilder link = new(new Uri(publicUrl, PageRoutes.Group))
+            {
+                Query = $"id={id}"
+            };
+
+            return link.Uri.AbsoluteUri;
+        }
+
         public string ResetPasswordPage(string email, string token)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(email);

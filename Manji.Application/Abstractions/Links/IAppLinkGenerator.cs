@@ -5,5 +5,6 @@
         string AccessRequestPage(string token);
         string ResetPasswordPage(string email, string token);
         string FilePath(Guid id);
+        string GroupPage(Guid id);
     }
 }

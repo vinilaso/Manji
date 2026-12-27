@@ -1,4 +1,5 @@
 ﻿using Manji.Application.Abstractions.Identity;
+using Manji.Application.UseCases.Identity.AddGroupMember.GroupMemberAdded;
 using Manji.Domain.Abstractions.Database;
 using Manji.Domain.Abstractions.Identity.Repositories;
 using Manji.Domain.Entities.Identity;
@@ -13,6 +14,7 @@ namespace Manji.Application.UseCases.Identity.AddGroupMember
         IGroupRepository groupRepository,
         IUserRepository userRepository,
         IUnitOfWork uow,
+        IPublisher publisher,
         TimeProvider timeProvider) : IRequestHandler<AddGroupMemberCommand, Result<GroupResponse>>
     {
         public async Task<Result<GroupResponse>> Handle(AddGroupMemberCommand request, CancellationToken cancellationToken)
@@ -33,6 +35,7 @@ namespace Manji.Application.UseCases.Identity.AddGroupMember
                 return add.Error;
 
             await uow.CommitChangesAsync(cancellationToken);
+            await publisher.Publish(new GroupMemberAddedNotification(user.Email!, user.FullName, userContext.Name, group.Id, group.Name), cancellationToken);
 
             Group updated = await groupRepository.FindWithMembersAsync(group.Id, cancellationToken) ?? group;
             return GroupResponse.From(updated, userContext.Id);
