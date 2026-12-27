@@ -2,6 +2,7 @@ import { deleteJson, getJson, postJson, putJson } from "/js/api.js";
 import { getInitials, mountAppHeader, renderAppHeader } from "/js/app-header.js";
 import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showFieldError, showFormError } from "/js/forms.js";
 import { MY_GROUPS_PAGE, ROLE_LABELS } from "/js/groups.js";
+import { formIsBusy, setupModal } from "/js/modal.js";
 import { getAuthenticatedUser } from "/js/session.js";
 
 const LOGIN_PAGE = "/login";
@@ -28,6 +29,9 @@ const elements = {
     editForm: document.querySelector("[data-edit-form]"),
     cancelEdit: document.querySelector("[data-cancel-edit]"),
     addMemberForm: document.querySelector("[data-add-member-form]"),
+    addMemberDialog: document.querySelector("[data-add-member-dialog]"),
+    openAddMember: document.querySelector("[data-open-add-member]"),
+    editDialog: document.querySelector("[data-edit-group-dialog]"),
     members: document.querySelector("[data-members]"),
     membersCount: document.querySelector("[data-members-count]"),
     membersStatus: document.querySelector("[data-members-status]"),
@@ -43,8 +47,30 @@ let group = null;
 mountAppHeader(document.querySelector("[data-app-header]"), { current: "groups" });
 
 elements.retry.addEventListener("click", initialize);
-elements.toggleEdit.addEventListener("click", () => toggleEditForm(elements.editForm.hidden));
-elements.cancelEdit.addEventListener("click", () => toggleEditForm(false));
+const editModal = setupModal(elements.editDialog, {
+    onClose: () => {
+        clearErrors(elements.editForm);
+        setBusy(elements.editForm, false);
+        elements.toggleEdit.setAttribute("aria-expanded", "false");
+    },
+    isBusy: formIsBusy(elements.editForm),
+});
+
+const addMemberModal = setupModal(elements.addMemberDialog, {
+    onClose: () => {
+        elements.addMemberForm.reset();
+        clearErrors(elements.addMemberForm);
+        setBusy(elements.addMemberForm, false);
+    },
+    isBusy: formIsBusy(elements.addMemberForm),
+});
+
+elements.toggleEdit.addEventListener("click", openEditForm);
+elements.cancelEdit.addEventListener("click", () => editModal.close());
+elements.openAddMember.addEventListener("click", () => {
+    addMemberModal.open();
+    field(elements.addMemberForm, "email").focus();
+});
 elements.editForm.addEventListener("submit", updateGroup);
 elements.addMemberForm.addEventListener("submit", addMember);
 elements.leaveGroup.addEventListener("click", () => confirmThen(elements.leaveGroup, "Confirmar saída", leaveGroup));
@@ -185,17 +211,15 @@ function renderDangerZone() {
 
 /* Editing */
 
-function toggleEditForm(open) {
+function openEditForm() {
     const form = elements.editForm;
-    form.hidden = !open;
-    elements.toggleEdit.setAttribute("aria-expanded", String(open));
     clearErrors(form);
-
-    if (!open)
-        return;
 
     field(form, "name").value = group.name;
     field(form, "description").value = group.description ?? "";
+
+    elements.toggleEdit.setAttribute("aria-expanded", "true");
+    editModal.open();
     field(form, "name").focus();
 }
 
@@ -220,8 +244,7 @@ async function updateGroup(event) {
         group = await putJson(groupUrl(), { name, description: description || null });
         renderGroup();
         setBusy(form, false);
-        toggleEditForm(false);
-        elements.toggleEdit.focus();
+        editModal.close();
     } catch (error) {
         setBusy(form, false);
         showApiError(form, error);
@@ -251,7 +274,8 @@ async function addMember(event) {
     try {
         group = await postJson(groupUrl("/members"), { email });
         renderGroup();
-        form.reset();
+        setBusy(form, false);
+        addMemberModal.close();
         setMembersStatus("Membro adicionado.");
     } catch (error) {
         if (error.status === 404 || error.status === 409)

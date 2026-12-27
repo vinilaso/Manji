@@ -2,6 +2,7 @@ import { postJsonForLocation } from "/js/api.js";
 import { mountAppHeader, renderAppHeader } from "/js/app-header.js";
 import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showFieldError } from "/js/forms.js";
 import { getMyGroups, groupPageUrl, ROLE_LABELS } from "/js/groups.js";
+import { formIsBusy, setupModal } from "/js/modal.js";
 import { getAuthenticatedUser } from "/js/session.js";
 
 const LOGIN_PAGE = "/login";
@@ -17,13 +18,19 @@ const elements = {
     groups: document.querySelector("[data-groups]"),
     groupsStatus: document.querySelector("[data-groups-status]"),
     groupsCount: document.querySelector("[data-groups-count]"),
+    createDialog: document.querySelector("[data-create-group-dialog]"),
 };
+
+const createModal = setupModal(elements.createDialog, {
+    onClose: resetCreateForm,
+    isBusy: formIsBusy(elements.createForm),
+});
 
 mountAppHeader(document.querySelector("[data-app-header]"), { current: "groups" });
 
 document.querySelector("[data-retry]").addEventListener("click", initialize);
-elements.toggleCreate.addEventListener("click", () => toggleCreateForm(elements.createForm.hidden));
-elements.cancelCreate.addEventListener("click", () => toggleCreateForm(false));
+elements.toggleCreate.addEventListener("click", openCreateForm);
+elements.cancelCreate.addEventListener("click", () => createModal.close());
 elements.createForm.addEventListener("submit", createGroup);
 
 initialize();
@@ -66,8 +73,7 @@ function renderGroups(groups) {
     elements.groupsCount.textContent = groups.length === 1 ? "1 GRUPO" : `${groups.length} GRUPOS`;
 
     if (groups.length === 0) {
-        setStatus("Você ainda não participa de nenhum grupo. Crie um e adicione as pessoas com quem quer compartilhar coleções.");
-        toggleCreateForm(true, false);
+        setStatus("Você ainda não participa de nenhum grupo. Use “Novo grupo” para criar um e adicionar as pessoas com quem quer compartilhar coleções.");
     } else {
         setStatus("");
     }
@@ -96,17 +102,17 @@ function createGroupCard(group) {
     return item;
 }
 
-function toggleCreateForm(open, focus = true) {
-    elements.createForm.hidden = !open;
-    elements.toggleCreate.setAttribute("aria-expanded", String(open));
+function openCreateForm() {
+    elements.toggleCreate.setAttribute("aria-expanded", "true");
+    createModal.open();
+    field(elements.createForm, "name").focus();
+}
 
-    if (open) {
-        if (focus)
-            field(elements.createForm, "name").focus();
-    } else {
-        elements.createForm.reset();
-        clearErrors(elements.createForm);
-    }
+function resetCreateForm() {
+    elements.createForm.reset();
+    clearErrors(elements.createForm);
+    setBusy(elements.createForm, false);
+    elements.toggleCreate.setAttribute("aria-expanded", "false");
 }
 
 async function createGroup(event) {

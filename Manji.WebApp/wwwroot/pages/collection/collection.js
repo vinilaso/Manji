@@ -4,6 +4,7 @@ import { searchTracks } from "/js/deezer.js";
 import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showFieldError, showFormError } from "/js/forms.js";
 import { fillGroupSelect, getMyGroups } from "/js/groups.js";
 import { MemoryPlayer } from "/js/memory-player.js";
+import { formIsBusy, setupModal } from "/js/modal.js";
 import { getAuthenticatedUser } from "/js/session.js";
 
 const LOGIN_PAGE = "/login";
@@ -42,9 +43,11 @@ const elements = {
     meta: document.querySelector("[data-collection-meta]"),
     toggleEdit: document.querySelector("[data-toggle-edit]"),
     editForm: document.querySelector("[data-edit-form]"),
+    editDialog: document.querySelector("[data-edit-collection-dialog]"),
     cancelEdit: document.querySelector("[data-cancel-edit]"),
     toggleMemory: document.querySelector("[data-toggle-memory]"),
     memoryForm: document.querySelector("[data-memory-form]"),
+    memoryDialog: document.querySelector("[data-add-memory-dialog]"),
     cancelMemory: document.querySelector("[data-cancel-memory]"),
     memoryStatus: document.querySelector("[data-memory-status]"),
     fileInput: document.querySelector("[data-file-input]"),
@@ -113,12 +116,26 @@ let touchStart = null;
 mountAppHeader(document.querySelector("[data-app-header]"), { current: "gallery" });
 
 elements.retry.addEventListener("click", initialize);
-elements.toggleEdit.addEventListener("click", () => toggleEditForm(elements.editForm.hidden));
-elements.cancelEdit.addEventListener("click", () => toggleEditForm(false));
+const editModal = setupModal(elements.editDialog, {
+    onClose: resetEditForm,
+    isBusy: formIsBusy(elements.editForm),
+});
+
+const memoryModal = setupModal(elements.memoryDialog, {
+    onClose: () => {
+        stopSample();
+        resetMemoryForm();
+        elements.toggleMemory.setAttribute("aria-expanded", "false");
+    },
+    isBusy: formIsBusy(elements.memoryForm),
+});
+
+elements.toggleEdit.addEventListener("click", openEditForm);
+elements.cancelEdit.addEventListener("click", () => editModal.close());
 elements.editForm.addEventListener("submit", updateCollection);
-elements.toggleMemory.addEventListener("click", () => toggleMemoryForm(elements.memoryForm.hidden || editingMemory !== null));
+elements.toggleMemory.addEventListener("click", openMemoryForm);
 elements.viewerEdit.addEventListener("click", () => startEditing(memories[viewerIndex]));
-elements.cancelMemory.addEventListener("click", () => toggleMemoryForm(false));
+elements.cancelMemory.addEventListener("click", () => memoryModal.close());
 elements.memoryForm.addEventListener("submit", saveMemory);
 elements.fileInput.addEventListener("change", onFileChanged);
 elements.caption.addEventListener("input", renderCaptionCount);
@@ -166,10 +183,6 @@ async function initialize() {
         renderCollection();
         renderMemories();
         renderCaptionCount();
-
-        if (memories.length === 0)
-            toggleMemoryForm(true, false);
-
         openMemoryFromUrl();
     } catch (error) {
         if (error.status === 404 || error.status === 400)
@@ -217,20 +230,24 @@ function renderCollection() {
     elements.meta.textContent = parts.join(" · ");
 }
 
-async function toggleEditForm(open) {
+async function openEditForm() {
     const form = elements.editForm;
-    form.hidden = !open;
-    elements.toggleEdit.setAttribute("aria-expanded", String(open));
     clearErrors(form);
-
-    if (!open)
-        return;
 
     field(form, "name").value = collection.name;
     field(form, "description").value = collection.description ?? "";
+
+    elements.toggleEdit.setAttribute("aria-expanded", "true");
+    editModal.open();
     field(form, "name").focus();
 
     await fillEditGroups();
+}
+
+function resetEditForm() {
+    clearErrors(elements.editForm);
+    setBusy(elements.editForm, false);
+    elements.toggleEdit.setAttribute("aria-expanded", "false");
 }
 
 async function fillEditGroups() {
@@ -299,8 +316,7 @@ async function updateCollection(event) {
     }
 
     setBusy(form, false);
-    toggleEditForm(false);
-    elements.toggleEdit.focus();
+    editModal.close();
 }
 
 /* Memories grid */
@@ -534,21 +550,12 @@ function setMemoryInUrl(memoryId) {
 
 /* New memory form */
 
-function toggleMemoryForm(open, focus = true) {
-    if (open && editingMemory)
-        resetMemoryForm();
-
-    elements.memoryForm.hidden = !open;
-    elements.toggleMemory.setAttribute("aria-expanded", String(open));
-
-    if (open) {
-        elements.memoryStatus.textContent = "";
-
-        if (focus)
-            elements.fileInput.focus();
-    } else {
-        resetMemoryForm();
-    }
+function openMemoryForm() {
+    resetMemoryForm();
+    elements.memoryStatus.textContent = "";
+    elements.toggleMemory.setAttribute("aria-expanded", "true");
+    memoryModal.open();
+    elements.fileInput.focus();
 }
 
 function resetMemoryForm() {
@@ -590,9 +597,8 @@ function startEditing(memory) {
     renderCaptionCount();
     selectTrack(memory.track ? toSelectedTrack(memory.track) : null);
 
-    elements.memoryForm.hidden = false;
-    elements.memoryForm.scrollIntoView({ behavior: "smooth", block: "start" });
-    elements.caption.focus({ preventScroll: true });
+    memoryModal.open();
+    elements.caption.focus();
 }
 
 function setFormMode(memory) {
@@ -601,7 +607,6 @@ function setFormMode(memory) {
     elements.memoryFormTitle.textContent = editing ? "EDITAR MEMÓRIA" : "NOVA MEMÓRIA";
     elements.fileSection.hidden = editing;
     elements.editPreview.hidden = !editing;
-    elements.toggleMemory.setAttribute("aria-expanded", String(!elements.memoryForm.hidden && !editing));
 
     const label = editing ? "Salvar alterações" : "Salvar memória";
     elements.memorySubmit.textContent = label;
@@ -662,7 +667,7 @@ async function updateMemory() {
         renderMemories();
 
         setBusy(form, false);
-        toggleMemoryForm(false);
+        memoryModal.close();
         openViewer(memories.findIndex(item => item.id === updated.id));
     } catch (error) {
         setBusy(form, false);
@@ -829,8 +834,7 @@ async function saveMemory(event) {
         renderMemories();
 
         setBusy(form, false);
-        resetMemoryForm();
-        elements.memoryStatus.textContent = "Memória adicionada.";
+        memoryModal.close();
     } catch (error) {
         setBusy(form, false);
         hideUploadProgress();
@@ -972,7 +976,7 @@ function selectTrack(track) {
         elements.trackResults.hidden = true;
         setTrackStatus("");
         elements.removeTrack.focus();
-    } else if (!elements.memoryForm.hidden && document.activeElement === elements.removeTrack) {
+    } else if (elements.memoryDialog.open && document.activeElement === elements.removeTrack) {
         elements.trackSearch.focus();
     }
 }

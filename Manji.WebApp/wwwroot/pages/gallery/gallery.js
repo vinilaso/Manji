@@ -2,6 +2,7 @@ import { getJson, postJsonForLocation, putJson } from "/js/api.js";
 import { mountAppHeader, renderAppHeader } from "/js/app-header.js";
 import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showFieldError } from "/js/forms.js";
 import { fillGroupSelect, getMyGroups } from "/js/groups.js";
+import { formIsBusy, setupModal } from "/js/modal.js";
 import { getAuthenticatedUser } from "/js/session.js";
 
 const LOGIN_PAGE = "/login";
@@ -35,7 +36,17 @@ const elements = {
     ungrouped: document.querySelector("[data-ungrouped]"),
     ungroupedList: document.querySelector("[data-ungrouped-list]"),
     ungroupedCount: document.querySelector("[data-ungrouped-count]"),
+    createDialog: document.querySelector("[data-create-collection-dialog]"),
+    toggleFilters: document.querySelector("[data-toggle-filters]"),
+    toggleFiltersLabel: document.querySelector("[data-toggle-filters-label]"),
+    filtersCount: document.querySelector("[data-filters-count]"),
+    clearFilters: document.querySelector("[data-clear-filters]"),
 };
+
+const createModal = setupModal(elements.createDialog, {
+    onClose: resetCreateForm,
+    isBusy: formIsBusy(elements.createForm),
+});
 
 let myGroups = [];
 
@@ -45,8 +56,10 @@ let searchSequence = 0;
 mountAppHeader(document.querySelector("[data-app-header]"), { current: "gallery" });
 
 document.querySelector("[data-retry]").addEventListener("click", initialize);
-elements.toggleCreate.addEventListener("click", () => toggleCreateForm(elements.createForm.hidden));
-elements.cancelCreate.addEventListener("click", () => toggleCreateForm(false));
+elements.toggleCreate.addEventListener("click", openCreateForm);
+elements.cancelCreate.addEventListener("click", () => createModal.close());
+elements.toggleFilters.addEventListener("click", () => setFiltersOpen(elements.searchForm.hidden));
+elements.clearFilters.addEventListener("click", clearFilters);
 elements.createForm.addEventListener("submit", createCollection);
 elements.searchForm.addEventListener("submit", event => {
     event.preventDefault();
@@ -142,6 +155,7 @@ async function loadCollections(page) {
         filters.set("page", String(page));
 
     history.replaceState(null, "", filters.size ? `?${filters}` : location.pathname);
+    renderFiltersSummary();
 
     const query = new URLSearchParams(filters);
     query.set("page", String(page));
@@ -259,19 +273,53 @@ function formatMeta(collection) {
     return parts.join(" · ");
 }
 
-function toggleCreateForm(open) {
-    elements.createForm.hidden = !open;
-    elements.toggleCreate.setAttribute("aria-expanded", String(open));
+function openCreateForm() {
+    fillGroupSelect(elements.createGroup, myGroups, { emptyLabel: "Escolha um grupo", selected: field(elements.searchForm, "groupId").value });
+    elements.noGroups.hidden = myGroups.length > 0;
+    elements.createGroup.disabled = myGroups.length === 0;
 
-    if (open) {
-        fillGroupSelect(elements.createGroup, myGroups, { emptyLabel: "Escolha um grupo", selected: field(elements.searchForm, "groupId").value });
-        elements.noGroups.hidden = myGroups.length > 0;
-        elements.createGroup.disabled = myGroups.length === 0;
-        field(elements.createForm, myGroups.length === 0 ? "name" : (elements.createGroup.value ? "name" : "groupId")).focus();
-    } else {
-        elements.createForm.reset();
-        clearErrors(elements.createForm);
-    }
+    elements.toggleCreate.setAttribute("aria-expanded", "true");
+    createModal.open();
+    field(elements.createForm, myGroups.length === 0 || elements.createGroup.value ? "name" : "groupId").focus();
+}
+
+function resetCreateForm() {
+    elements.createForm.reset();
+    clearErrors(elements.createForm);
+    setBusy(elements.createForm, false);
+    elements.toggleCreate.setAttribute("aria-expanded", "false");
+}
+
+/* Filters: hidden by default, with the number of active filters on the button. */
+
+function setFiltersOpen(open) {
+    elements.searchForm.hidden = !open;
+    elements.toggleFilters.setAttribute("aria-expanded", String(open));
+    elements.toggleFiltersLabel.textContent = open ? "Esconder filtros" : "Mostrar filtros";
+
+    if (open)
+        field(elements.searchForm, "text").focus();
+}
+
+function renderFiltersSummary() {
+    const filters = readFilters();
+    const count = filters.size;
+
+    elements.filtersCount.textContent = String(count);
+    elements.filtersCount.hidden = count === 0;
+    elements.clearFilters.hidden = count === 0;
+}
+
+function clearFilters() {
+    const form = elements.searchForm;
+
+    field(form, "text").value = "";
+    field(form, "groupId").value = "";
+    field(form, "from").value = "";
+    field(form, "to").value = "";
+    field(form, "order").value = DEFAULT_ORDER;
+
+    loadCollections(1);
 }
 
 async function createCollection(event) {
