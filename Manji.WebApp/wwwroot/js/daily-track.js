@@ -6,7 +6,11 @@ const PREVIEW_VOLUME = 0.5;
 
 const OUTLINE_BUTTON_CLASSES = "inline-flex min-h-11 cursor-pointer items-center gap-2.5 self-start rounded-full border border-[#5C5146] bg-transparent px-5 text-sm text-ivory transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-wait disabled:opacity-50";
 const PRIMARY_LINK_CLASSES = "inline-flex min-h-11 items-center self-start rounded-full bg-ivory px-5 text-[15px] font-medium text-ink no-underline transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome";
-const TEXT_LINK_CLASSES = "inline-flex min-h-11 items-center self-start text-sm text-dust underline underline-offset-4 hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome";
+
+/** Buttons under the daily track: same size, side by side, and stacked when they do not fit. */
+const ACTION_BUTTON_CLASSES = "inline-flex min-h-11 flex-[1_1_140px] cursor-pointer items-center justify-center rounded-full border px-5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome disabled:cursor-wait disabled:opacity-50";
+
+let createMemoryHandler = null;
 
 const elements = {
     container: document.querySelector("[data-daily-track]"),
@@ -15,8 +19,12 @@ const elements = {
 
 /**
  * Shows today's track on the home page card, generating it when it does not exist yet.
+ * onCreateMemory(track), when given, adds a button to create a memory with the track.
  */
-export async function loadDailyTrack() {
+export async function loadDailyTrack({ onCreateMemory } = {}) {
+    if (onCreateMemory)
+        createMemoryHandler = onCreateMemory;
+
     setBusy(true);
 
     try {
@@ -83,20 +91,40 @@ function renderTrack(dailyTrack) {
         children.push(audio);
     }
 
-    const actions = document.createElement("div");
-    actions.className = "flex flex-wrap items-center gap-x-5 gap-y-2";
-
     if (isSafeUrl(track.url)) {
         const link = document.createElement("a");
         link.href = track.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.className = TEXT_LINK_CLASSES;
+        link.className = "inline-flex w-fit items-center gap-1.5 text-sm text-dust underline underline-offset-4 hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome";
         link.textContent = "Ouvir completa no Deezer";
-        actions.append(link);
+        link.append(createText("span", "", "↗"));
+        link.lastChild.setAttribute("aria-hidden", "true");
+        children.push(link);
     }
 
-    actions.append(createButton("Sugerir outra música", replaceDailyTrack));
+    const actions = document.createElement("div");
+    actions.className = "mt-3 flex w-full max-w-[420px] flex-wrap gap-3";
+
+    if (createMemoryHandler) {
+        const create = document.createElement("button");
+        create.type = "button";
+        create.className = `${ACTION_BUTTON_CLASSES} border-ivory bg-ivory font-medium text-ink hover:bg-white`;
+        create.textContent = "Criar memória";
+        create.setAttribute("aria-label", `Criar memória com ${track.title}`);
+        create.setAttribute("aria-haspopup", "dialog");
+        create.addEventListener("click", () => createMemoryHandler(track));
+        actions.append(create);
+    }
+
+    const replace = document.createElement("button");
+    replace.type = "button";
+    replace.className = `${ACTION_BUTTON_CLASSES} border-[#5C5146] bg-transparent text-ivory hover:border-ivory`;
+    replace.textContent = "Sugerir outra";
+    replace.setAttribute("aria-label", "Sugerir outra música do dia");
+    replace.addEventListener("click", replaceDailyTrack);
+    actions.append(replace);
+
     children.push(actions);
 
     elements.container.replaceChildren(...children);

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#120F0D" />
+    <title>Manji</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="m-0 min-h-screen bg-ink font-sans text-ivory antialiased">
+    <div class="flex min-h-screen flex-col lg:flex-row">
+
+        <div class="bg-relic relative overflow-hidden lg:min-h-screen lg:flex-[1.27] 2xl:flex-1 min-h-[360px]" aria-hidden="true" data-art-panel></div>
+
+        <main class="flex min-w-0 flex-1 flex-col justify-between gap-12 border-umber px-7 py-10 sm:px-[clamp(28px,6vw,104px)] lg:border-l">
+            <p class="font-mono text-xs tracking-[0.2em] text-dust">BEM-VINDO</p>
+
+            <div class="flex max-w-[440px] flex-col gap-9">
+                <div class="flex flex-col gap-7">
+                    <h1 class="font-display text-[clamp(88px,10vw,128px)] font-medium italic leading-[0.85] tracking-[-0.02em] text-ivory">Manji</h1>
+                    <div class="bg-chrome h-[3px] w-[72px] rounded-sm"></div>
+                </div>
+
+                <nav aria-label="Acesso" class="flex flex-col gap-3 sm:flex-row">
+                    <a href="/login" class="inline-flex min-h-[52px] items-center justify-center gap-3 rounded-full bg-ivory px-7 text-base font-medium text-ink no-underline transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome">Entrar <span aria-hidden="true">→</span></a>
+                    <a href="/request-access" class="inline-flex min-h-[52px] items-center justify-center gap-3 rounded-full border border-[#5C5146] bg-transparent px-7 text-base text-ivory no-underline transition-colors hover:border-ivory focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-chrome">Solicitar acesso</a>
+                </nav>
+            </div>
+
+            <footer class="font-mono text-xs tracking-[0.12em] text-ash">
+                <span>USO PRIVADO · ACESSO POR CONVITE</span>
+            </footer>
+        </main>
+    </div>
+    <script type="module" src="/pages/welcome/welcome.js"></script>
+</body>
+</html>

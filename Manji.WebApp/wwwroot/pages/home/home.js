@@ -1,6 +1,7 @@
 import { getFirstName, mountAppHeader, renderAppHeader } from "/js/app-header.js";
 import { loadDailyTrack } from "/js/daily-track.js";
 import { getAuthenticatedUser } from "/js/session.js";
+import { openDailyMemory } from "/pages/home/daily-memory.js";
 
 const LOGIN_PAGE = "/login";
 
@@ -27,7 +28,7 @@ async function initialize() {
 
         renderAppHeader(user);
         renderGreeting(user);
-        loadDailyTrack();
+        loadDailyTrack({ onCreateMemory: openDailyMemory });
     } catch (error) {
         document.querySelector("[data-load-error-message]").textContent = error.message;
         document.body.removeAttribute("aria-busy");
