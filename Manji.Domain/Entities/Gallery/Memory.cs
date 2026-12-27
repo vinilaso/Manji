@@ -34,10 +34,10 @@ namespace Manji.Domain.Entities.Gallery
         {
             ArgumentNullException.ThrowIfNull(file);
 
-            string? cleanCaption = string.IsNullOrWhiteSpace(caption) ? null : caption.Trim();
+            Result<string?> captionResult = NormalizeCaption(caption);
 
-            if (cleanCaption?.Length > MaxCaptionLength)
-                return MemoryErrors.CaptionTooLong;
+            if (captionResult.IsFailure)
+                return captionResult.Error;
 
             Result attach = file.Attach(userId, FileKind.Any, now);
 
@@ -51,10 +51,36 @@ namespace Manji.Domain.Entities.Gallery
                 FileId = file.Id,
                 File = file,
                 TrackId = trackId,
-                Caption = cleanCaption,
+                Caption = captionResult.Value,
                 CreatedById = userId,
                 CreatedAt = now
             };
+        }
+
+        public Result Update(Guid? trackId, string? caption)
+        {
+            Result<string?> captionResult = NormalizeCaption(caption);
+
+            if (captionResult.IsFailure)
+                return captionResult.Error;
+
+            TrackId = trackId;
+            Caption = captionResult.Value;
+
+            return Result.Success();
+        }
+
+        private static Result<string?> NormalizeCaption(string? caption)
+        {
+            if (string.IsNullOrWhiteSpace(caption))
+                return Result.Success(default(string));
+
+            string trimmed = caption.Trim();
+
+            if (trimmed.Length > MaxCaptionLength)
+                return MemoryErrors.CaptionTooLong;
+
+            return trimmed;
         }
     }
 }

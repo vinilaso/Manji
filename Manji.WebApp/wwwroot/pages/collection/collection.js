@@ -1,7 +1,7 @@
 import { getJson, postForm, postJson, putJson } from "/js/api.js";
 import { mountAppHeader, renderAppHeader } from "/js/app-header.js";
 import { searchTracks } from "/js/deezer.js";
-import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showFieldError } from "/js/forms.js";
+import { clearErrors, field, focusFirstInvalid, setBusy, showApiError, showFieldError, showFormError } from "/js/forms.js";
 import { MemoryPlayer } from "/js/memory-player.js";
 import { getAuthenticatedUser } from "/js/session.js";
 
@@ -82,6 +82,12 @@ const elements = {
     viewerArtist: document.querySelector("[data-viewer-artist]"),
     viewerTrackStatus: document.querySelector("[data-viewer-track-status]"),
     viewerPlay: document.querySelector("[data-viewer-play]"),
+    viewerEdit: document.querySelector("[data-viewer-edit]"),
+    memoryFormTitle: document.querySelector("[data-memory-form-title]"),
+    memorySubmit: document.querySelector("[data-memory-submit]"),
+    fileSection: document.querySelector("[data-file-section]"),
+    editPreview: document.querySelector("[data-edit-preview]"),
+    editMedia: document.querySelector("[data-edit-media]"),
 };
 
 const player = new MemoryPlayer({
@@ -92,6 +98,8 @@ const player = new MemoryPlayer({
 let collection = null;
 let memories = [];
 let viewerIndex = -1;
+let currentUserId = null;
+let editingMemory = null;
 let selectedTrack = null;
 let uploadedFile = null;
 let filePreviewUrl = null;
@@ -106,7 +114,8 @@ elements.retry.addEventListener("click", initialize);
 elements.toggleEdit.addEventListener("click", () => toggleEditForm(elements.editForm.hidden));
 elements.cancelEdit.addEventListener("click", () => toggleEditForm(false));
 elements.editForm.addEventListener("submit", updateCollection);
-elements.toggleMemory.addEventListener("click", () => toggleMemoryForm(elements.memoryForm.hidden));
+elements.toggleMemory.addEventListener("click", () => toggleMemoryForm(elements.memoryForm.hidden || editingMemory !== null));
+elements.viewerEdit.addEventListener("click", () => startEditing(memories[viewerIndex]));
 elements.cancelMemory.addEventListener("click", () => toggleMemoryForm(false));
 elements.memoryForm.addEventListener("submit", saveMemory);
 elements.fileInput.addEventListener("change", onFileChanged);
@@ -150,6 +159,7 @@ async function initialize() {
         collection = await getJson(`${COLLECTIONS_ENDPOINT}/${encodeURIComponent(collectionId)}`);
         memories = sortNewestFirst(collection.memories ?? []);
 
+        currentUserId = user.id;
         renderAppHeader(user);
         renderCollection();
         renderMemories();
@@ -354,6 +364,7 @@ function showMemoryAt(index) {
     elements.viewerMedia.replaceChildren(media);
 
     elements.viewerCounter.textContent = `${index + 1} / ${memories.length}`;
+    elements.viewerEdit.hidden = !canEdit(memory);
     elements.viewerPrevious.disabled = index === 0;
     elements.viewerNext.disabled = index === memories.length - 1;
     elements.viewerCaption.textContent = memory.caption ?? "";
@@ -484,6 +495,9 @@ function setMemoryInUrl(memoryId) {
 /* New memory form */
 
 function toggleMemoryForm(open, focus = true) {
+    if (open && editingMemory)
+        resetMemoryForm();
+
     elements.memoryForm.hidden = !open;
     elements.toggleMemory.setAttribute("aria-expanded", String(open));
 
@@ -509,6 +523,121 @@ function resetMemoryForm() {
     elements.trackResults.hidden = true;
     setTrackStatus("");
     renderCaptionCount();
+    editingMemory = null;
+    elements.editMedia.replaceChildren();
+    setFormMode(null);
+}
+
+/* Editing a memory: the same form, without the file field. */
+
+function canEdit(memory) {
+    return currentUserId !== null && memory.createdById === currentUserId;
+}
+
+function startEditing(memory) {
+    if (!memory || !canEdit(memory))
+        return;
+
+    if (elements.viewer.open)
+        elements.viewer.close();
+
+    resetMemoryForm();
+    editingMemory = memory;
+    setFormMode(memory);
+
+    elements.editMedia.replaceChildren(createEditPreviewMedia(memory));
+    elements.caption.value = memory.caption ?? "";
+    renderCaptionCount();
+    selectTrack(memory.track ? toSelectedTrack(memory.track) : null);
+
+    elements.memoryForm.hidden = false;
+    elements.memoryForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    elements.caption.focus({ preventScroll: true });
+}
+
+function setFormMode(memory) {
+    const editing = memory !== null;
+
+    elements.memoryFormTitle.textContent = editing ? "EDITAR MEMÓRIA" : "NOVA MEMÓRIA";
+    elements.fileSection.hidden = editing;
+    elements.editPreview.hidden = !editing;
+    elements.toggleMemory.setAttribute("aria-expanded", String(!elements.memoryForm.hidden && !editing));
+
+    const label = editing ? "Salvar alterações" : "Salvar memória";
+    elements.memorySubmit.textContent = label;
+    elements.memorySubmit.dataset.idleLabel = label;
+}
+
+function createEditPreviewMedia(memory) {
+    if (memory.file.kind === "Video") {
+        const video = document.createElement("video");
+        video.src = `${memory.file.url}#t=0.1`;
+        video.muted = true;
+        video.preload = "metadata";
+        video.playsInline = true;
+        video.className = "absolute inset-0 h-full w-full object-contain";
+        video.setAttribute("aria-hidden", "true");
+        return video;
+    }
+
+    const image = document.createElement("img");
+    image.src = memory.file.url;
+    image.alt = memory.caption ?? "";
+    image.className = "absolute inset-0 h-full w-full object-contain";
+    return image;
+}
+
+/** Converts the track saved in the memory to the shape used by the track search. */
+function toSelectedTrack(track) {
+    return {
+        manjiTrackId: track.id,
+        externalId: track.externalId ?? null,
+        title: track.title,
+        artistName: track.artist.name,
+        albumTitle: track.album?.title ?? null,
+        coverUrl: track.album?.pictureUrl ?? track.artist.pictureUrl ?? null,
+        previewUrl: null,
+    };
+}
+
+async function updateMemory() {
+    const form = elements.memoryForm;
+    const memory = editingMemory;
+
+    clearErrors(form);
+    elements.memoryStatus.textContent = "";
+    stopSample();
+    setBusy(form, true);
+
+    try {
+        const updated = await putJson(
+            `${COLLECTIONS_ENDPOINT}/${encodeURIComponent(collectionId)}/memories/${encodeURIComponent(memory.id)}`,
+            {
+                caption: elements.caption.value.trim() || null,
+                trackId: selectedTrack?.manjiTrackId ?? null,
+                deezerTrackId: selectedTrack && !selectedTrack.manjiTrackId ? selectedTrack.externalId : null,
+            });
+
+        memories = sortNewestFirst(memories.map(item => item.id === updated.id ? updated : item));
+        renderMemories();
+
+        setBusy(form, false);
+        toggleMemoryForm(false);
+        openViewer(memories.findIndex(item => item.id === updated.id));
+    } catch (error) {
+        setBusy(form, false);
+
+        if (error.status === 403)
+            showFormError(form, "Só quem criou a memória pode editá-la.");
+        else if (error.problem?.type === "Memory.NotFound")
+            showFormError(form, "Esta memória não existe mais.");
+        else
+            showApiError(form, error);
+
+        focusFirstInvalid(form);
+    } finally {
+        renderSelectedTrack();
+    }
 }
 
 function onFileChanged() {
@@ -607,6 +736,11 @@ function renderCaptionCount() {
 
 async function saveMemory(event) {
     event.preventDefault();
+
+    if (editingMemory) {
+        await updateMemory();
+        return;
+    }
 
     const form = elements.memoryForm;
     clearErrors(form);

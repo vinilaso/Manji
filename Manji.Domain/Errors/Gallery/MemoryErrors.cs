@@ -19,5 +19,10 @@ namespace Manji.Domain.Errors.Gallery
             "Memory.AmbiguousTrack",
             "Informe só uma música: uma já cadastrada no Manji ou uma do Deezer."
         );
+
+        public static readonly Error NotOwner = Error.Forbidden(
+            "Memory.NotOwner",
+            "Esta ação é permitida somente para o usuário que criou esta memória."
+        );
     }
 }

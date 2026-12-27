@@ -12,6 +12,7 @@ namespace Manji.Application.UseCases.Gallery
     /// <param name="CollectionId">ID da coleção da memória.</param>
     /// <param name="Caption">Legenda da memória. Vazio quando não foi informada.</param>
     /// <param name="CreatedAt">Data e hora (UTC) em que a memória foi criada.</param>
+    /// <param name="CreatedById">ID do usuário que criou a memória. Só ele pode editá-la.</param>
     /// <param name="File">Foto ou vídeo da memória.</param>
     /// <param name="Track">Música vinculada. Vazio quando a memória não tem música.</param>
     public sealed record MemoryResponse(
@@ -19,6 +20,7 @@ namespace Manji.Application.UseCases.Gallery
         Guid CollectionId,
         string? Caption,
         DateTimeOffset CreatedAt,
+        Guid CreatedById,
         StoredFileResponse File,
         TrackResponse? Track)
     {
@@ -34,6 +36,7 @@ namespace Manji.Application.UseCases.Gallery
                 CollectionId: memory.CollectionId,
                 Caption: memory.Caption,
                 CreatedAt: memory.CreatedAt,
+                CreatedById: memory.CreatedById,
                 File: StoredFileResponse.From(memory.File),
                 Track: track is { Artist: Artist artist } ? TrackResponse.From(track, artist, track.Album) : null);
         }

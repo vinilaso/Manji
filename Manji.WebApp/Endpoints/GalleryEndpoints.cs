@@ -4,6 +4,7 @@ using Manji.Application.UseCases.Gallery.GetCollection;
 using Manji.Application.UseCases.Gallery.GetMemory;
 using Manji.Application.UseCases.Gallery.SearchCollections;
 using Manji.Application.UseCases.Gallery.UpdateCollection;
+using Manji.Application.UseCases.Gallery.UpdateMemory;
 using Manji.Domain.Abstractions.Pagination;
 using Manji.Domain.Patterns.Results;
 using Manji.WebApp.Endpoints.Abstractions;
@@ -135,6 +136,31 @@ namespace Manji.WebApp.Endpoints
                     "Não existe memória com o ID informado nesta coleção.")
                 .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
                     "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.");
+
+            group
+                .MapPut("collections/{collectionId:guid}/memories/{id:guid}", UpdateMemory)
+                .WithName(nameof(UpdateMemory))
+                .WithSummary("Atualizar uma memória")
+                .WithDescription(
+                    "Substitui a legenda e a música da memória com o ID informado. " +
+                    "A música pode ser uma já cadastrada no Manji (trackId) ou uma faixa do Deezer (deezerTrackId), " +
+                    "que o Manji busca no Deezer e cadastra. Informe no máximo uma das duas; omitir as duas remove a música. " +
+                    "Enviar a legenda vazia ou omiti-la remove a legenda. O arquivo da memória não muda. " +
+                    "Só quem criou a memória pode atualizá-la.")
+                .ProducesWithDescription<MemoryResponse>(StatusCodes.Status200OK,
+                    "Memória atualizada. O corpo traz os dados como ficaram.")
+                .ProducesProblemWithDescription(StatusCodes.Status400BadRequest,
+                    "Dados inválidos: legenda longa demais, ID do Deezer inválido ou as duas músicas informadas.")
+                .ProducesProblemWithDescription(StatusCodes.Status401Unauthorized,
+                    "Sem sessão ativa: cookie ausente, token expirado ou inválido.")
+                .ProducesProblemWithDescription(StatusCodes.Status403Forbidden,
+                    "A memória foi criada por outro usuário.")
+                .ProducesProblemWithDescription(StatusCodes.Status404NotFound,
+                    "A memória não existe nesta coleção, ou a música do Manji ou a faixa do Deezer não foram encontradas.")
+                .ProducesProblemWithDescription(StatusCodes.Status429TooManyRequests,
+                    "Limite de requisições atingido. Tente novamente após o tempo indicado no cabeçalho Retry-After.")
+                .ProducesProblemWithDescription(StatusCodes.Status502BadGateway,
+                    "O Deezer está indisponível no momento.");
         }
 
         private static async Task<IResult> SearchCollections(
@@ -177,6 +203,18 @@ namespace Manji.WebApp.Endpoints
         {
             GetMemoryQuery query = new(collectionId, id);
             Result<MemoryResponse> result = await mediator.Send(query, cancellationToken);
+
+            return result.ToHttpResult(onSuccess: TypedResults.Ok);
+        }
+
+        private static async Task<IResult> UpdateMemory(
+            [FromRoute] Guid collectionId,
+            [FromRoute] Guid id,
+            [FromBody] UpdateMemoryRequest request,
+            IMediator mediator,
+            CancellationToken cancellationToken)
+        {
+            Result<MemoryResponse> result = await mediator.Send(request.ToCommand(collectionId, id), cancellationToken);
 
             return result.ToHttpResult(onSuccess: TypedResults.Ok);
         }
